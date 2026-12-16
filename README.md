@@ -62,25 +62,10 @@ https://github.com/user-attachments/assets/689d621e-6450-416e-b4cd-c3631081fab4
 
 ---
 
-## Ready-to-Load Desktop Layouts (Optional / Beta)
+## Future Integrations (Roadmap)
 
-> **Status (Work in Progress):** the 5 pre-arranged layouts in [`layouts/`](layouts/) are **optional** and still undergoing visual/DPI refinement. You can load them as a quick starting point or position widgets manually.
-
-The [`layouts/`](layouts/) folder ships **5 distinct Rainmeter Layouts**, one tailored composition per theme:
-
-| Layout | Suite | Included Widgets | Quick Load Command |
-| :--- | :--- | :--- | :--- |
-| **`Veyra_OneUI`** | `OneUIZen` | `OneUIDatePill`, `OneUIWeatherCard`, `OneUIQuote`, `OneUINowBar`, `OneUICassette`, `OneUIBatteryPill`, `OneUIRamCard`, `OneUIAiRail`, `OneUISwitcher` | `.\scripts\install-layouts.ps1 -Layout Veyra_OneUI -Load Veyra_OneUI` |
-| **`Veyra_Nothing`** | `NothingZen` | `NothingFlipClock`, `NothingWeatherMatrix`, `NothingTodayDial`, `NothingMemoPad`, `NothingVinylPlayer`, `NothingBatteryPill`, `NothingRamMatrix`, `NothingAiPad`, `NothingSwitcher` | `.\scripts\install-layouts.ps1 -Layout Veyra_Nothing -Load Veyra_Nothing` |
-| **`Veyra_Glass`** | `GlassZen` | `GlassTodaySquircle`, `GlassWeatherCard`, `GlassMemoCard`, `GlassMusicBar`, `GlassBatteryRing`, `GlassCpuRing`, `GlassRamCapsule`, `GlassMicSlider`, `GlassSwitcher` | `.\scripts\install-layouts.ps1 -Layout Veyra_Glass -Load Veyra_Glass` |
-| **`Veyra_MacOS`** | `MacOSZen` | `MacOSCalendarDay`, `MacOSWeatherCard`, `MacOSNote`, `MacOSDock`, `MacOSNowPlayingCard`, `MacOSBatteryBar`, `MacOSAudioPill`, `MacOSSwitcher` | `.\scripts\install-layouts.ps1 -Layout Veyra_MacOS -Load Veyra_MacOS` |
-| **`Veyra_MaterialYou`** | `MaterialYZen` | `ClockAnalogHybrid`, `WeatherSquircle`, `QuickMemo`, `MusicCompact`, `BatteryPill`, `RamCard`, `UptimePill`, `ThemeSwitcher` | `.\scripts\install-layouts.ps1 -Layout Veyra_MaterialYou -Load Veyra_MaterialYou` |
-
-```powershell
-# Install all widget suites + all ready-to-load layouts and apply OneUI immediately:
-.\scripts\install-rainmeter.ps1 -Theme all
-.\scripts\install-layouts.ps1 -Layout all -Load Veyra_OneUI
-```
+- **Curated Desktop Layouts (Rainmeter Layouts):** ready-to-load multi-resolution / multi-DPI presets per theme (planned for a future release).
+- **New visual suites:** exploring additional distinct aesthetics (`Kinetic Obsidian` / `Paper Ink`).
 
 ---
 

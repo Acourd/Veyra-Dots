@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veyra-Dots — Chapter II Motion Teaser (Nothing OS &amp; Liquid Prism Glass · 60fps)</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: rgba(20, 23, 33, 0.92);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #9aa4ba;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      gap: 12px;
+    }
+    .stage-wrap {
+      position: relative;
+      max-width: min(94vw, 1280px);
+      max-height: 76vh;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.7);
+      background: #08090d;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 76vh;
+      object-fit: contain;
+    }
+    .controls {
+      width: min(94vw, 1060px);
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    button {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font: 700 13px/1 "Segoe UI Variable Text", "Segoe UI", sans-serif;
+      padding: 10px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease;
+    }
+    button:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+    button:active { transform: scale(0.95); }
+    button.lang-btn { background: rgba(62, 130, 255, 0.22); border-color: rgba(147, 197, 253, 0.45); }
+    button.primary { background: #d71921; border-color: transparent; color: #fff; }
+    button.primary:hover { background: #ef233c; }
+    button.recording { background: #ef4444; animation: recPulse 0.9s infinite ease-in-out; }
+    @keyframes recPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.97); opacity: 0.8; } }
+    .scrubber-wrap { flex: 1 1 200px; display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: #d71921; cursor: pointer; }
+    .time-lbl { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted); min-width: 82px; text-align: right; }
+    .status { font-size: 12px; color: #cbd5e1; min-height: 16px; }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <canvas id="stage" width="1920" height="1080"></canvas>
+  </div>
+
+  <div class="controls">
+    <button id="btnPlay">Pause</button>
+    <button id="btnRestart">Restart</button>
+    <button id="btnAspect">16:9</button>
+    <button id="btnLang" class="lang-btn">EN / ES</button>
+    <button id="btnSound">Sound: ON</button>
+    <div class="scrubber-wrap">
+      <input id="scrubber" type="range" min="0" max="22000" value="0" step="16" />
+      <span id="timeLbl" class="time-lbl">00.0 / 22.0s</span>
+    </div>
+    <button id="btnExport" class="primary">Export 60fps (.webm)</button>
+  </div>
+  <div id="status" class="status">Veyra-Dots Chapter II · Nothing OS &amp; Liquid Prism Glass · 60fps Kinetic Engine.</div>
+
+  <script>
+    const DURATION = 22.0;
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+    const btnPlay = document.getElementById("btnPlay");
+    const btnRestart = document.getElementById("btnRestart");
+    const btnAspect = document.getElementById("btnAspect");
+    const btnLang = document.getElementById("btnLang");
+    const btnSound = document.getElementById("btnSound");
+    const btnExport = document.getElementById("btnExport");
+    const scrubber = document.getElementById("scrubber");
+    const timeLbl = document.getElementById("timeLbl");
+    const statusEl = document.getElementById("status");
+
+    let lang = "EN";
+    let aspect = "16:9";
+    let playing = true;
+    let soundOn = true;
+    let t = 0;
+    let lastTs = performance.now();
+    let audioCtx = null;
+    let firedCues = new Set();
+
+    const COPY = {
+      EN: {
+        hookKicker: "VEYRA-DOTS // CHAPTER II",
+        hookTitle: "2 New Worlds. 1 Desktop.",
+        hookSub: "Pure Rainmeter Direct2D · Zero External DLLs",
+        nothingTag: "NEW SUITE 01 · NOTHING OS",
+        nothingTitle: "Dot-Matrix Precision",
+        nothingSub: "OLED · CHALK · WIRE  —  Instant Mode Sync",
+        glassTag: "NEW SUITE 02 · LIQUID PRISM GLASS",
+        glassTitle: "Refractive 3D Depth",
+        glassSub: "SMOKED · CRYSTAL · ICE  —  135° Specular Bevels",
+        uniTag: "THE COMPLETE ECOSYSTEM",
+        uniTitle: "5 Iconic Design Languages",
+        uniStats: "5 SUITES  ·  220 WIDGETS  ·  0 DLLs  ·  FREE & MIT",
+        endTitle: "Veyra-Dots",
+        endSub: "Windows 11 Desktop Suites — Open Source on GitHub",
+        endCta: "github.com/Acourd/Veyra-Dots"
+      },
+      ES: {
+        hookKicker: "VEYRA-DOTS // CAPÍTULO II",
+        hookTitle: "2 Nuevos Mundos. 1 Escritorio.",
+        hookSub: "Rainmeter Direct2D Nativo · Cero DLLs Externos",
+        nothingTag: "NUEVA SUITE 01 · NOTHING OS",
+        nothingTitle: "Precisión Dot-Matrix",
+        nothingSub: "OLED · CHALK · WIRE  —  Cambio Instantáneo",
+        glassTag: "NUEVA SUITE 02 · LIQUID PRISM GLASS",
+        glassTitle: "Profundidad 3D Refractiva",
+        glassSub: "SMOKED · CRYSTAL · ICE  —  Biseles Especulares 135°",
+        uniTag: "ECOSISTEMA COMPLETO",
+        uniTitle: "5 Lenguajes Visuales Icónicos",
+        uniStats: "5 SUITES  ·  220 WIDGETS  ·  0 DLLs  ·  GRATIS · MIT",
+        endTitle: "Veyra-Dots",
+        endSub: "Suites de Escritorio para Windows 11 — Código Abierto",
+        endCta: "github.com/Acourd/Veyra-Dots"
+      }
+    };
+
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const easeOutExpo = x => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+    const easeOutBack = x => {
+      const c1 = 1.70158, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    };
+    const easeInOutCubic = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+
+    function playCue(type) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === "click") {
+          osc.type = "triangle"; osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now); osc.stop(now + 0.09);
+        } else if (type === "prism") {
+          osc.type = "sine"; osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.35);
+          gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now); osc.stop(now + 0.45);
+        } else if (type === "drop") {
+          osc.type = "sine"; osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(52, now + 0.35);
+          gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+          osc.start(now); osc.stop(now + 0.4);
+        }
+      } catch {}
+    }
+
+    function rrect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+
+    function drawDotRing(cx, cy, rad, count, dotR, color) {
+      ctx.fillStyle = color;
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, dotR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawSceneHook(W, H, localT) {
+      const p = clamp(localT / 3.2);
+      ctx.fillStyle = "#090a0e";
+      ctx.fillRect(0, 0, W, H);
+
+      // Animated dot-matrix pulse field
+      const cols = 32, rows = 18;
+      const gx = W / cols, gy = H / rows;
+      const pulseR = easeOutExpo(clamp(localT / 1.8)) * Math.hypot(W, H) * 0.65;
+      for (let r = 0; r <= rows; r++) {
+        for (let c = 0; c <= cols; c++) {
+          const x = c * gx, y = r * gy;
+          const d = Math.hypot(x - W / 2, y - H / 2);
+          const wave = Math.max(0, 1 - Math.abs(d - pulseR) / 220);
+          const alpha = 0.08 + wave * 0.45;
+          ctx.fillStyle = wave > 0.55 ? `rgba(215, 25, 33, ${alpha})` : `rgba(255, 255, 255, ${alpha * 0.7})`;
+          ctx.beginPath();
+          ctx.arc(x, y, 2 + wave * 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Surgical red dot expand
+      const dotScale = easeOutBack(clamp(localT / 0.7));
+      ctx.fillStyle = "#d71921";
+      ctx.beginPath();
+      ctx.arc(W / 2, H * 0.34, 14 * dotScale, 0, Math.PI * 2);
+      ctx.fill();
+
+      const c = COPY[lang];
+      const textP = easeOutExpo(clamp((localT - 0.35) / 0.9));
+      ctx.save();
+      ctx.globalAlpha = textP;
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#9aa4ba";
+      ctx.font = `700 ${Math.round(W * 0.015)}px "Cascadia Mono", Consolas, monospace`;
+      ctx.fillText(c.hookKicker, W / 2, H * 0.44 + (1 - textP) * 24);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `800 ${Math.round(W * 0.052)}px "Segoe UI Variable Display", sans-serif`;
+      ctx.fillText(c.hookTitle, W / 2, H * 0.56 + (1 - textP) * 34);
+
+      ctx.fillStyle = "#60b8ff";
+      ctx.font = `600 ${Math.round(W * 0.018)}px "Segoe UI Variable Text", sans-serif`;
+      ctx.fillText(c.hookSub, W / 2, H * 0.64 + (1 - textP) * 24);
+      ctx.restore();
+    }
+
+    function drawSceneNothing(W, H, localT) {
+      // Mode wipe at localT = 3.0s (OLED -> CHALK)
+      const wipe = easeInOutCubic(clamp((localT - 3.0) / 0.9));
+      const isLight = wipe > 0.5;
+      const bgDark = "#0d0d10", bgLight = "#eceae3";
+      ctx.fillStyle = bgDark;
+      ctx.fillRect(0, 0, W, H);
+
+      if (wipe > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, W * wipe, H);
+        ctx.clip();
+        ctx.fillStyle = bgLight;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+
+      const fg = isLight ? "#141416" : "#f5f5f7";
+      const muted = isLight ? "#55555c" : "#8c8c96";
+      const cardBg = isLight ? "#f7f6f2" : "#16161a";
+      const cardBr = isLight ? "#d4d2c9" : "#2c2c34";
+      const elev = isLight ? "#e6e4dc" : "#222228";
+      const c = COPY[lang];
+
+      // Header
+      const hIn = easeOutExpo(clamp(localT / 0.7));
+      ctx.save();
+      ctx.globalAlpha = hIn;
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#d71921";
+      ctx.font = `700 ${Math.round(W * 0.013)}px "Cascadia Mono", monospace`;
+      ctx.fillText(c.nothingTag, W * 0.08, H * 0.13);
+      ctx.fillStyle = fg;
+      ctx.font = `800 ${Math.round(W * 0.036)}px "Segoe UI Variable Display", sans-serif`;
+      ctx.fillText(c.nothingTitle, W * 0.08, H * 0.205);
+      ctx.fillStyle = muted;
+      ctx.font = `600 ${Math.round(W * 0.015)}px "Cascadia Mono", monospace`;
+      ctx.fillText(c.nothingSub, W * 0.08, H * 0.25);
+
+      // Active mode pill top-right
+      const modeName = wipe < 0.45 ? "MODE // OLED" : (localT > 5.0 ? "MODE // WIRE" : "MODE // CHALK");
+      rrect(W * 0.74, H * 0.12, W * 0.18, 46, 23);
+      ctx.fillStyle = cardBg; ctx.fill();
+      ctx.strokeStyle = "#d71921"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = fg; ctx.textAlign = "center";
+      ctx.font = `700 18px "Cascadia Mono", monospace`;
+      ctx.fillText(modeName, W * 0.83, H * 0.12 + 29);
+      ctx.restore();
+
+      // 3 Hero Nothing Widgets with spring entrance
+      const s1 = easeOutBack(clamp((localT - 0.25) / 0.75));
+      const s2 = easeOutBack(clamp((localT - 0.45) / 0.75));
+      const s3 = easeOutBack(clamp((localT - 0.65) / 0.75));
+
+      // Widget 1: FlipClock
+      ctx.save();
+      ctx.translate(W * 0.08, H * 0.34 + (1 - s1) * 70);
+      ctx.globalAlpha = clamp(s1);
+      rrect(0, 0, W * 0.26, H * 0.25, 28);
+      ctx.fillStyle = cardBg; ctx.fill(); ctx.strokeStyle = cardBr; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = fg; ctx.font = `700 ${Math.round(W * 0.068)}px "Cascadia Mono", monospace`;
+      ctx.textAlign = "center";
+      ctx.fillText("23:06", W * 0.13, H * 0.165);
+      ctx.fillStyle = "#d71921";
+      ctx.beginPath(); ctx.arc(W * 0.03, H * 0.04, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Widget 2: Vinyl Player (spinning grooves!)
+      ctx.save();
+      ctx.translate(W * 0.37, H * 0.34 + (1 - s2) * 70);
+      ctx.globalAlpha = clamp(s2);
+      rrect(0, 0, W * 0.32, H * 0.25, 28);
+      ctx.fillStyle = cardBg; ctx.fill(); ctx.strokeStyle = cardBr; ctx.lineWidth = 2; ctx.stroke();
+      const vx = W * 0.075, vy = H * 0.125;
+      ctx.save();
+      ctx.translate(vx, vy); ctx.rotate(localT * 1.8);
+      ctx.fillStyle = isLight ? "#1f1f24" : "#0a0a0d";
+      ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = 1.5;
+      [58, 44, 30].forEach(rad => { ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.stroke(); });
+      ctx.fillStyle = "#d71921"; ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#0a0a0d"; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.textAlign = "left";
+      ctx.fillStyle = muted; ctx.font = `700 15px "Cascadia Mono", monospace`;
+      ctx.fillText("TRACK // 01", W * 0.14, H * 0.07);
+      ctx.fillStyle = fg; ctx.font = `700 26px "Segoe UI Variable Display", sans-serif`;
+      ctx.fillText("Midnight City", W * 0.14, H * 0.12);
+      ctx.fillStyle = muted; ctx.font = `600 18px "Segoe UI Variable Text", sans-serif`;
+      ctx.fillText("M83 · Direct2D Vinyl", W * 0.14, H * 0.16);
+      rrect(W * 0.14, H * 0.195, W * 0.15, 6, 3);
+      ctx.fillStyle = elev; ctx.fill();
+      rrect(W * 0.14, H * 0.195, W * 0.15 * (0.35 + (localT % 3) * 0.2), 6, 3);
+      ctx.fillStyle = "#d71921"; ctx.fill();
+      ctx.restore();
+
+      // Widget 3: Nothing AI Pad (Dot-Matrix Symbol Icons!)
+      ctx.save();
+      ctx.translate(W * 0.08, H * 0.64 + (1 - s3) * 70);
+      ctx.globalAlpha = clamp(s3);
+      rrect(0, 0, W * 0.61, H * 0.22, 28);
+      ctx.fillStyle = cardBg; ctx.fill(); ctx.strokeStyle = cardBr; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = muted; ctx.font = `700 16px "Cascadia Mono", monospace`; ctx.textAlign = "left";
+      ctx.fillText("AI // DOT-MATRIX SYMBOL PACK (AUTO-INVERT)", 34, 42);
+      const icons = ["PLAY", "SPARK", "BURST", "PRISM", "MAIL"];
+      icons.forEach((ic, idx) => {
+        const bx = 56 + idx * (W * 0.11);
+        const by = H * 0.125;
+        rrect(bx - 42, by - 42, 84, 84, 20);
+        ctx.fillStyle = elev; ctx.fill();
+        drawDotRing(bx, by, 28, 18, 2.3, fg);
+        ctx.fillStyle = idx === 1 ? "#d71921" : fg;
+        ctx.beginPath(); ctx.arc(bx, by, 9, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+
+      // Vertical Switcher on right
+      ctx.save();
+      ctx.translate(W * 0.72, H * 0.34 + (1 - s3) * 60);
+      ctx.globalAlpha = clamp(s3);
+      rrect(0, 0, W * 0.20, H * 0.52, 28);
+      ctx.fillStyle = cardBg; ctx.fill(); ctx.strokeStyle = cardBr; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = fg; ctx.font = `700 18px "Cascadia Mono", monospace`; ctx.textAlign = "left";
+      ctx.fillText("NOTHINGZEN", 28, 46);
+      ["OLED", "CHALK", "WIRE"].forEach((m, i) => {
+        const active = (i === 0 && wipe < 0.45) || (i === 1 && wipe >= 0.45 && localT <= 5.0) || (i === 2 && localT > 5.0);
+        rrect(28, 76 + i * 58, W * 0.20 - 56, 44, 22);
+        ctx.fillStyle = active ? "rgba(215,25,33,0.18)" : elev; ctx.fill();
+        ctx.strokeStyle = active ? "#d71921" : cardBr; ctx.lineWidth = active ? 2 : 1; ctx.stroke();
+        ctx.fillStyle = fg; ctx.textAlign = "center";
+        ctx.fillText(m, W * 0.10, 104 + i * 58);
+      });
+      ctx.restore();
+    }
+
+    function drawPrismCard(x, y, w, h, r, mode, sweepX) {
+      const isIce = mode === "ICE";
+      const isCrystal = mode === "CRYSTAL";
+      const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+      if (isIce) {
+        grad.addColorStop(0, "rgba(252,254,255,0.88)");
+        grad.addColorStop(0.5, "rgba(234,242,252,0.82)");
+        grad.addColorStop(1, "rgba(206,222,242,0.88)");
+      } else if (isCrystal) {
+        grad.addColorStop(0, "rgba(40,48,66,0.46)");
+        grad.addColorStop(0.5, "rgba(22,26,38,0.54)");
+        grad.addColorStop(1, "rgba(12,15,24,0.68)");
+      } else {
+        grad.addColorStop(0, "rgba(46,52,68,0.78)");
+        grad.addColorStop(0.5, "rgba(22,24,32,0.84)");
+        grad.addColorStop(1, "rgba(14,16,22,0.92)");
+      }
+      rrect(x, y, w, h, r);
+      ctx.fillStyle = grad; ctx.fill();
+
+      // 135° prismatic specular rim
+      const rim = ctx.createLinearGradient(x, y, x + w, y + h);
+      rim.addColorStop(0, "rgba(255,255,255,0.92)");
+      rim.addColorStop(0.5, "rgba(255,255,255,0.38)");
+      rim.addColorStop(1, "rgba(125,210,255,0.82)");
+      ctx.strokeStyle = rim; ctx.lineWidth = 2.5; ctx.stroke();
+
+      // Moving sheen sweep
+      ctx.save();
+      rrect(x + 2, y + 2, w - 4, h - 4, r - 2);
+      ctx.clip();
+      const sw = ctx.createLinearGradient(sweepX - 180, y, sweepX + 180, y + h);
+      sw.addColorStop(0, "rgba(255,255,255,0)");
+      sw.addColorStop(0.5, isIce ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.16)");
+      sw.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = sw; ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    }
+
+    function drawSceneGlass(W, H, localT) {
+      const mode = localT < 2.1 ? "SMOKED" : (localT < 4.2 ? "CRYSTAL" : "ICE");
+      const isIce = mode === "ICE";
+
+      // Rich Aurora backdrop
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, isIce ? "#dbeafe" : "#0b1120");
+      bg.addColorStop(0.5, isIce ? "#e0e7ff" : "#172554");
+      bg.addColorStop(1, isIce ? "#cffafe" : "#0f172a");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+      // Moving aurora orbs
+      const orbs = [
+        { x: W * (0.25 + Math.sin(localT) * 0.06), y: H * 0.28, r: 420, c: "rgba(56,189,248,0.34)" },
+        { x: W * (0.76 + Math.cos(localT * 0.8) * 0.06), y: H * 0.68, r: 460, c: "rgba(139,92,246,0.34)" },
+        { x: W * 0.52, y: H * 0.82, r: 360, c: "rgba(20,184,166,0.28)" }
+      ];
+      orbs.forEach(o => {
+        const g = ctx.createRadialGradient(o.x, o.y, 10, o.x, o.y, o.r);
+        g.addColorStop(0, o.c); g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      });
+
+      const fg = isIce ? "#121620" : "#ffffff";
+      const muted = isIce ? "#475569" : "#cbd5e1";
+      const c = COPY[lang];
+      const sweepX = ((localT * 460) % (W + 400)) - 200;
+
+      // Header
+      ctx.textAlign = "left";
+      ctx.fillStyle = isIce ? "#0284c7" : "#67e8f9";
+      ctx.font = `700 ${Math.round(W * 0.013)}px "Cascadia Mono", monospace`;
+      ctx.fillText(c.glassTag, W * 0.08, H * 0.13);
+      ctx.fillStyle = fg;
+      ctx.font = `800 ${Math.round(W * 0.036)}px "Segoe UI Variable Display", sans-serif`;
+      ctx.fillText(c.glassTitle, W * 0.08, H * 0.205);
+      ctx.fillStyle = muted;
+      ctx.font = `600 ${Math.round(W * 0.015)}px "Segoe UI Variable Text", sans-serif`;
+      ctx.fillText(c.glassSub, W * 0.08, H * 0.25);
+
+      // Mode badge
+      drawPrismCard(W * 0.74, H * 0.12, W * 0.18, 48, 24, mode, sweepX);
+      ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.font = `700 18px "Segoe UI Variable Text", sans-serif`;
+      ctx.fillText(`GLASS · ${mode}`, W * 0.83, H * 0.12 + 30);
+
+      // Floating Liquid Prism Widgets
+      const e1 = easeOutBack(clamp(localT / 0.8));
+      const floatY = Math.sin(localT * 2.2) * 8;
+
+      // Weather Card
+      ctx.save(); ctx.translate(0, (1 - e1) * 70 + floatY);
+      drawPrismCard(W * 0.08, H * 0.34, W * 0.28, H * 0.26, 30, mode, sweepX);
+      ctx.textAlign = "left";
+      ctx.fillStyle = muted; ctx.font = `700 16px "Segoe UI Variable Text", sans-serif`;
+      ctx.fillText("LIVE WEATHER · WTTR.IN", W * 0.10, H * 0.39);
+      ctx.fillStyle = fg; ctx.font = `800 84px "Segoe UI Variable Display", sans-serif`;
+      ctx.fillText("22°", W * 0.10, H * 0.50);
+      rrect(W * 0.10, H * 0.53, 180, 34, 17);
+      ctx.fillStyle = isIce ? "rgba(255,255,255,0.65)" : "rgba(255,255,255,0.14)"; ctx.fill();
+      ctx.fillStyle = isIce ? "#b45309" : "#fde68a"; ctx.font = `700 14px "Segoe UI Variable Text", sans-serif`;
+      ctx.textAlign = "center"; ctx.fillText("DESPEJADO · UV 04", W * 0.10 + 90, H * 0.53 + 22);
+      // Solar orb
+      const sg = ctx.createRadialGradient(W * 0.30, H * 0.45, 4, W * 0.30, H * 0.45, 44);
+      sg.addColorStop(0, "#fef08a"); sg.addColorStop(1, "#f59e0b");
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(W * 0.30, H * 0.45, 42, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Battery & CPU Rings
+      ctx.save(); ctx.translate(0, (1 - e1) * 90 - floatY);
+      drawPrismCard(W * 0.39, H * 0.34, W * 0.24, H * 0.26, 30, mode, sweepX);
+      const cx1 = W * 0.455, cx2 = W * 0.565, cy = H * 0.47;
+      [
+        { cx: cx1, pct: 0.86, col: "#4ade80", lbl: "BAT 86%" },
+        { cx: cx2, pct: 0.34 + Math.sin(localT * 2) * 0.08, col: "#38bdf8", lbl: "CPU 38%" }
+      ].forEach(ring => {
+        ctx.strokeStyle = isIce ? "rgba(20,28,42,0.14)" : "rgba(255,255,255,0.16)";
+        ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(ring.cx, cy, 52, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = ring.col; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.arc(ring.cx, cy, 52, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ring.pct); ctx.stroke();
+        ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.font = `700 16px "Segoe UI Variable Text", sans-serif`;
+        ctx.fillText(ring.lbl, ring.cx, cy + 6);
+      });
+      ctx.restore();
+
+      // Today + Music Bar bottom row
+      ctx.save(); ctx.translate(0, (1 - e1) * 110 + floatY * 0.5);
+      drawPrismCard(W * 0.66, H * 0.34, W * 0.26, H * 0.26, 30, mode, sweepX);
+      ctx.textAlign = "left";
+      ctx.fillStyle = isIce ? "#0284c7" : "#38bdf8"; ctx.font = `700 16px "Segoe UI Variable Text", sans-serif`;
+      ctx.fillText("LIVE MIC · AUDIOLEVEL", W * 0.68, H * 0.39);
+      for (let i = 0; i < 12; i++) {
+        const bh = 22 + Math.abs(Math.sin(localT * 5 + i * 0.6)) * 90;
+        rrect(W * 0.68 + i * 32, H * 0.55 - bh, 16, bh, 8);
+        ctx.fillStyle = i > 8 ? "#fb7185" : "#38bdf8"; ctx.fill();
+      }
+
+      // Wide Music Bar bottom
+      drawPrismCard(W * 0.08, H * 0.65, W * 0.84, H * 0.18, 36, mode, sweepX);
+      ctx.fillStyle = "#818cf8"; ctx.beginPath(); ctx.arc(W * 0.135, H * 0.74, 42, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.beginPath();
+      ctx.moveTo(W * 0.135 - 10, H * 0.74 - 16); ctx.lineTo(W * 0.135 + 18, H * 0.74); ctx.lineTo(W * 0.135 - 10, H * 0.74 + 16); ctx.fill();
+      ctx.textAlign = "left";
+      ctx.fillStyle = fg; ctx.font = `700 30px "Segoe UI Variable Display", sans-serif`;
+      ctx.fillText("Liquid Prism · Direct2D Media Bar", W * 0.19, H * 0.725);
+      ctx.fillStyle = muted; ctx.font = `600 18px "Segoe UI Variable Text", sans-serif`;
+      ctx.fillText("Smoked · Crystal · Ice  —  6 Fluent Accents + Auto Wallpaper", W * 0.19, H * 0.768);
+      ctx.restore();
+    }
+
+    function drawSceneUniverse(W, H, localT) {
+      ctx.fillStyle = "#0a0d14"; ctx.fillRect(0, 0, W, H);
+      const c = COPY[lang];
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#60b8ff"; ctx.font = `700 18px "Cascadia Mono", monospace`;
+      ctx.fillText(c.uniTag, W / 2, H * 0.15);
+      ctx.fillStyle = "#ffffff"; ctx.font = `800 ${Math.round(W * 0.04)}px "Segoe UI Variable Display", sans-serif`;
+      ctx.fillText(c.uniTitle, W / 2, H * 0.23);
+
+      const suites = [
+        { name: "Material You", count: "48", bg: "#2b251c", acc: "#f59e0b" },
+        { name: "One UI 7 OLED", count: "63", bg: "#12141a", acc: "#3e82ff" },
+        { name: "macOS Sequoia", count: "32", bg: "#1c1f2b", acc: "#ec4899" },
+        { name: "Nothing OS", count: "39", bg: "#141416", acc: "#d71921" },
+        { name: "Liquid Prism", count: "38", bg: "#16243b", acc: "#38bdf8" }
+      ];
+      const cw = W * 0.155, ch = H * 0.38, gap = W * 0.022;
+      const startX = (W - (suites.length * cw + (suites.length - 1) * gap)) / 2;
+
+      suites.forEach((s, i) => {
+        const p = easeOutBack(clamp((localT - i * 0.14) / 0.75));
+        const x = startX + i * (cw + gap);
+        const y = H * 0.32 + (1 - p) * 120;
+        ctx.save(); ctx.globalAlpha = clamp(p);
+        rrect(x, y, cw, ch, 28);
+        ctx.fillStyle = s.bg; ctx.fill();
+        ctx.strokeStyle = s.acc; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = s.acc; ctx.beginPath(); ctx.arc(x + cw / 2, y + 72, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.font = `800 62px "Segoe UI Variable Display", sans-serif`;
+        ctx.fillText(s.count, x + cw / 2, y + ch * 0.56);
+        ctx.fillStyle = "#cbd5e1"; ctx.font = `700 20px "Segoe UI Variable Text", sans-serif`;
+        ctx.fillText(s.name, x + cw / 2, y + ch * 0.78);
+        ctx.restore();
+      });
+
+      const sp = easeOutExpo(clamp((localT - 0.8) / 0.8));
+      ctx.save(); ctx.globalAlpha = sp;
+      rrect(W * 0.16, H * 0.78, W * 0.68, 66, 33);
+      ctx.fillStyle = "rgba(255,255,255,0.07)"; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#f8fafc"; ctx.font = `700 22px "Cascadia Mono", monospace`;
+      ctx.fillText(c.uniStats, W / 2, H * 0.78 + 41);
+      ctx.restore();
+    }
+
+    function drawSceneEnd(W, H, localT) {
+      const p = easeOutExpo(clamp(localT / 0.9));
+      ctx.fillStyle = "#080a0f"; ctx.fillRect(0, 0, W, H);
+      const g = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * 0.45);
+      g.addColorStop(0, "rgba(56,189,248,0.22)");
+      g.addColorStop(0.5, "rgba(215,25,33,0.12)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+      const c = COPY[lang];
+      ctx.save(); ctx.globalAlpha = p; ctx.textAlign = "center";
+      drawDotRing(W / 2, H * 0.34, 44, 20, 3.5, "#ffffff");
+      ctx.fillStyle = "#d71921"; ctx.beginPath(); ctx.arc(W / 2, H * 0.34, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.font = `800 ${Math.round(W * 0.056)}px "Segoe UI Variable Display", sans-serif`;
+      ctx.fillText(c.endTitle, W / 2, H * 0.53);
+      ctx.fillStyle = "#94a3b8"; ctx.font = `600 ${Math.round(W * 0.018)}px "Segoe UI Variable Text", sans-serif`;
+      ctx.fillText(c.endSub, W / 2, H * 0.60);
+      rrect(W / 2 - 260, H * 0.67, 520, 56, 28);
+      ctx.fillStyle = "rgba(255,255,255,0.1)"; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.25)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#7dd3fc"; ctx.font = `700 22px "Cascadia Mono", monospace`;
+      ctx.fillText(c.endCta, W / 2, H * 0.67 + 36);
+      ctx.restore();
+    }
+
+    function render(sec) {
+      const W = canvas.width, H = canvas.height;
+      if (sec < 3.2) {
+        if (!firedCues.has(1)) { firedCues.add(1); playCue("click"); }
+        drawSceneHook(W, H, sec);
+      } else if (sec < 9.4) {
+        if (!firedCues.has(2)) { firedCues.add(2); playCue("drop"); }
+        if (sec > 6.2 && !firedCues.has(3)) { firedCues.add(3); playCue("click"); }
+        drawSceneNothing(W, H, sec - 3.2);
+      } else if (sec < 15.6) {
+        if (!firedCues.has(4)) { firedCues.add(4); playCue("prism"); }
+        if (sec > 13.6 && !firedCues.has(5)) { firedCues.add(5); playCue("prism"); }
+        drawSceneGlass(W, H, sec - 9.4);
+      } else if (sec < 19.4) {
+        if (!firedCues.has(6)) { firedCues.add(6); playCue("drop"); }
+        drawSceneUniverse(W, H, sec - 15.6);
+      } else {
+        drawSceneEnd(W, H, sec - 19.4);
+      }
+    }
+
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      if (playing) {
+        t += dt;
+        if (t >= DURATION) { t = 0; firedCues.clear(); }
+        scrubber.value = Math.round(t * 1000);
+      }
+      timeLbl.textContent = `${t.toFixed(1).padStart(4, "0")} / ${DURATION.toFixed(1)}s`;
+      render(t);
+      requestAnimationFrame(tick);
+    }
+
+    btnPlay.onclick = () => { playing = !playing; btnPlay.textContent = playing ? "Pause" : "Play"; };
+    btnRestart.onclick = () => { t = 0; firedCues.clear(); playing = true; btnPlay.textContent = "Pause"; };
+    btnLang.onclick = () => { lang = lang === "EN" ? "ES" : "EN"; btnLang.textContent = lang === "EN" ? "EN / ES" : "ES / EN"; };
+    btnSound.onclick = () => { soundOn = !soundOn; btnSound.textContent = soundOn ? "Sound: ON" : "Sound: OFF"; };
+    btnAspect.onclick = () => {
+      aspect = aspect === "16:9" ? "9:16" : "16:9";
+      canvas.width = aspect === "16:9" ? 1920 : 1080;
+      canvas.height = aspect === "16:9" ? 1080 : 1920;
+      btnAspect.textContent = aspect;
+    };
+    scrubber.oninput = () => { t = Number(scrubber.value) / 1000; firedCues.clear(); };
+
+    btnExport.onclick = () => {
+      try {
+        const stream = canvas.captureStream(60);
+        const rec = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp9" });
+        const chunks = [];
+        rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+        rec.onstop = () => {
+          const blob = new Blob(chunks, { type: "video/webm" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = `veyra-dots-chapter2-${lang.toLowerCase()}.webm`; a.click();
+          btnExport.classList.remove("recording"); btnExport.textContent = "Export 60fps (.webm)";
+          statusEl.textContent = "Export complete! Ready to upload to Reddit.";
+        };
+        t = 0; firedCues.clear(); playing = true; btnPlay.textContent = "Pause";
+        btnExport.classList.add("recording"); btnExport.textContent = "Recording 22s...";
+        statusEl.textContent = "Recording 60fps .webm — please wait 22 seconds...";
+        rec.start();
+        setTimeout(() => { if (rec.state === "recording") rec.stop(); }, DURATION * 1000 + 150);
+      } catch (err) {
+        statusEl.textContent = "Export error: " + err.message;
+      }
+    };
+
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
