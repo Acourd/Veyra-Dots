@@ -47,7 +47,7 @@ https://github.com/user-attachments/assets/689d621e-6450-416e-b4cd-c3631081fab4
 
 ### Companion Tools & Icons
 
-- **Widgets:** 142 Rainmeter widgets across all five suites, zero external `.dll` files, sharpness-audited with integer Direct2D strokes.
+- **Widgets:** 220 Rainmeter widgets across all five suites (`MaterialYZen`: 48, `OneUIZen`: 63, `MacOSZen`: 32, `GlassZen`: 38, `NothingZen`: 39), zero external `.dll` files, sharpness-audited with integer Direct2D strokes.
 - **Dock:** Screenshots use **[Muelle](https://github.com/crafter-station/Muelle)**. Both Muelle and the default Windows 11 Taskbar/Desktop have reversible icon scripts under `scripts/`.
 - **Browser:** Stylus v4.2.1 userstyles (`themes/material-you/stylus/`) for Google, YouTube, Reddit, GitHub, WhatsApp Web, Linear, Wikipedia, X, Twitch, and AI apps (ChatGPT, Gemini, Claude, Grok, Perplexity, DeepSeek, AI Studio, NotebookLM), paired with **[Mynt New Tab](https://chromewebstore.google.com/detail/mynt-material-you-new-tab/jjpokbgpiljgndebfoljdeihhkpcpfgl)**.
 - **Icons (672 core icons across 8 style packs + 12 Material You tonal palettes — 84 daily apps each in PNG 256×256 + multi-res 6-frame ICO):** Browsers (`Chrome`, `Edge`, `Firefox`, `Brave`, `Opera GX`, `Vivaldi`, `Zen Browser`, `Helium`), Games (`Steam`, `Epic`, `Riot`, `Valorant`, `GTA V`, `Minecraft`, `Roblox`, `CS2`, `League of Legends`, `Fortnite`, `Genshin`, `Xbox`, `Terraria`, etc.), Productivity (`VS Code`, `Notion`, `Obsidian`, `Linear`, `Figma`, `Blender`, `Word`, `Excel`, `PowerPoint`, etc.), Media/Social (`Spotify`, `YouTube Music`, `YouTube`, `VLC`, `OBS`, `Discord`, `WhatsApp`, `Telegram`, `Reddit`), AI & Utilities — built on **[Graphite-Elegance](https://github.com/Acourd/Graphite-Elegance)** silhouettes + custom 512px vectors.
@@ -62,9 +62,11 @@ https://github.com/user-attachments/assets/689d621e-6450-416e-b4cd-c3631081fab4
 
 ---
 
-## Ready-to-Load Desktop Layouts
+## Ready-to-Load Desktop Layouts (Optional / Beta)
 
-Want every widget already positioned out of the box? The [`layouts/`](layouts/) folder ships **5 curated 1920×1080 Rainmeter Layouts** pre-arranged into three clean zones (left: date/weather/notes, bottom-center: media player, right: battery/system/AI) with an open center canvas for your wallpaper:
+> **Status (Work in Progress):** the 5 pre-arranged layouts in [`layouts/`](layouts/) are **optional** and still undergoing visual/DPI refinement. You can load them as a quick starting point or position widgets manually.
+
+The [`layouts/`](layouts/) folder ships **5 distinct Rainmeter Layouts**, one tailored composition per theme:
 
 | Layout | Suite | Included Widgets | Quick Load Command |
 | :--- | :--- | :--- | :--- |

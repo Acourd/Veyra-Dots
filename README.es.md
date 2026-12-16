@@ -47,7 +47,7 @@ https://github.com/user-attachments/assets/16a8c861-c458-4227-ac5a-5ca4d9b1222f
 
 ### Herramientas e Iconos
 
-- **Widgets:** 142 widgets de Rainmeter repartidos en las cinco suites, sin `.dll` de terceros y auditados con trazos Direct2D enteros para máxima nitidez.
+- **Widgets:** 220 widgets de Rainmeter repartidos en las cinco suites (`MaterialYZen`: 48, `OneUIZen`: 63, `MacOSZen`: 32, `GlassZen`: 38, `NothingZen`: 39), sin `.dll` de terceros y auditados con trazos Direct2D enteros para máxima nitidez.
 - **Dock:** Las capturas usan **[Muelle](https://github.com/crafter-station/Muelle)**. Tanto Muelle como el Escritorio y la Barra de Tareas nativa de Windows 11 tienen scripts reversibles en `scripts/`.
 - **Navegador:** Estilos Stylus v4.2.1 (`themes/material-you/stylus/`) para Google, YouTube, Reddit, GitHub, WhatsApp Web, Linear, Wikipedia, X, Twitch y apps de IA (ChatGPT, Gemini, Claude, Grok, Perplexity, DeepSeek, AI Studio y NotebookLM), junto con **[Mynt New Tab](https://chromewebstore.google.com/detail/mynt-material-you-new-tab/jjpokbgpiljgndebfoljdeihhkpcpfgl)**.
 - **Iconos (672 iconos principales en 8 estilos + 12 paletas tonales de Material You — 84 apps diarias c/u en PNG 256×256 + ICO de 6 resoluciones):** Navegadores (`Chrome`, `Edge`, `Firefox`, `Brave`, `Opera GX`, `Vivaldi`, `Zen Browser`, `Helium`), Juegos (`Steam`, `Epic`, `Riot`, `Valorant`, `GTA V`, `Minecraft`, `Roblox`, `CS2`, `League of Legends`, `Fortnite`, `Genshin`, `Xbox`, `Terraria`, etc.), Productividad (`VS Code`, `Notion`, `Obsidian`, `Linear`, `Figma`, `Blender`, `Word`, `Excel`, `PowerPoint`, etc.), Música/Redes (`Spotify`, `YouTube Music`, `YouTube`, `VLC`, `OBS`, `Discord`, `WhatsApp`, `Telegram`, `Reddit`), IA y Utilidades — sobre siluetas de **[Graphite-Elegance](https://github.com/Acourd/Graphite-Elegance)** + vectores 512px propios.
@@ -62,9 +62,11 @@ https://github.com/user-attachments/assets/16a8c861-c458-4227-ac5a-5ca4d9b1222f
 
 ---
 
-## Plantillas Listas de Escritorio (Rainmeter Layouts)
+## Plantillas Listas de Escritorio (Rainmeter Layouts — Opcional / Beta)
 
-¿No quieres acomodar cada widget uno por uno? Incluye **5 Diseños (Layouts) ya organizados para pantallas 1920×1080** en [`layouts/`](layouts/), con cada widget colocado en tres zonas equilibradas (izquierda: fecha/clima/notas; centro abajo: reproductor multimedia; derecha: batería/sistema/IA) y centro libre para tu fondo de pantalla:
+> **Estado (en desarrollo):** los 5 diseños preconfigurados en [`layouts/`](layouts/) son **opcionales** y siguen en ajuste estético para distintas resoluciones y escalados DPI. Puedes instalarlos como punto de partida rápido o acomodar cada widget a tu gusto.
+
+Incluye **5 Diseños (Layouts) con composiciones distintas por temática** en [`layouts/`](layouts/):
 
 | Diseño | Suite | Widgets incluidos | Comando rápido de carga |
 | :--- | :--- | :--- | :--- |
