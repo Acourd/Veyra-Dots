@@ -1,4 +1,4 @@
-# Builds showcase/teaser-v2-assets.js with:
+﻿# Builds showcase/teaser-v2-assets.js with:
 # - 60 real transparent 160x160 PNG icons (12 flagship apps x 5 themes)
 # - Real Nothing & Glass desktop captures (or 4K wallpapers fallback)
 $ErrorActionPreference = "Stop"
@@ -82,7 +82,7 @@ $iconCount = 0
 foreach ($pk in $packs.Keys) {
   $outObj.icons[$pk] = [ordered]@{}
   foreach ($app in $apps) {
-    $uri = Convert-ToPngUri (Join-Path $packs[$pk] "$app.png") 160
+    $uri = Convert-ToPngUri (Join-Path $packs[$pk] "$app.png") 256
     if ($uri) {
       $outObj.icons[$pk][$app] = $uri
       $iconCount++
@@ -92,7 +92,7 @@ foreach ($pk in $packs.Keys) {
 
 # Also add whatsapp & gmail in oneui for the One UI v1->v2 QuickApps comparison!
 foreach ($extra in @('whatsapp','gmail')) {
-  $u = Convert-ToPngUri (Join-Path $packs.oneui "$extra.png") 160
+  $u = Convert-ToPngUri (Join-Path $packs.oneui "$extra.png") 256
   if ($u) { $outObj.icons.oneui[$extra] = $u; $iconCount++ }
 }
 
