@@ -10,7 +10,7 @@ local function render()
     local glyph = picked == 3 and muted() and count + 1 or picked
     if glyph == lastGlyph then return false end
     lastGlyph = glyph
-    local offset = wide and ' | Offset 8,8.5' or ' | Offset 11,11'
+    local offset = wide and ' | Offset 9,8.5' or ' | Offset 11,11'
     local key = 'MosaicShape' .. glyph .. 'Part'
     for i = 2, shapes + 1 do
         local geometry = SKIN:GetVariable(key .. i, '')
@@ -47,6 +47,7 @@ function Initialize()
     shapes = tonumber(SELF:GetOption('Shapes'))
     picked = math.max(1, math.min(count, tonumber(SKIN:GetVariable(slot, '1')) or 1))
     audio = SKIN:GetMeasure('MeasureAudio')
+    render()
 end
 
 function Update()
