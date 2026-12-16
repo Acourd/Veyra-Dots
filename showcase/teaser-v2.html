@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Veyra-Dots — Chapter II (Kinetic Craft · 60fps · Per-Theme Physics &amp; WebAudio)</title>
+  <title>Veyra-Dots — Chapter II Official Showcase (62 Real Icons · One UI v1→v2 · 5-Theme Fusion · 60fps)</title>
   <style>
     :root {
       --bg: #07080b;
@@ -29,19 +29,19 @@
       position: relative;
       max-width: min(94vw, 1280px);
       max-height: 70vh;
-      border-radius: 20px;
+      border-radius: 22px;
       overflow: hidden;
       border: 1px solid var(--border);
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8);
       background: #050608;
     }
     .stage-wrap.dragover {
       border-color: #38bdf8;
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.45), 0 28px 80px rgba(0, 0, 0, 0.78);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.45), 0 30px 90px rgba(0, 0, 0, 0.8);
     }
     canvas { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; }
     .controls, .upload-bar {
-      width: min(94vw, 1120px);
+      width: min(94vw, 1140px);
       background: var(--panel);
       backdrop-filter: blur(16px);
       border: 1px solid var(--border);
@@ -79,14 +79,14 @@
     @keyframes recPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.97); opacity: 0.8; } }
     .scrubber-wrap { flex: 1 1 180px; display: flex; align-items: center; gap: 10px; }
     input[type="range"] { flex: 1; accent-color: #d71921; cursor: pointer; }
-    .time-lbl { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted); min-width: 82px; text-align: right; }
+    .time-lbl { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted); min-width: 84px; text-align: right; }
     .status { font-size: 12px; color: #cbd5e1; min-height: 16px; text-align: center; }
   </style>
 </head>
 <body>
   <main style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%">
     <div class="stage-wrap" id="stageWrap">
-      <canvas id="stage" width="1920" height="1080" aria-label="Veyra-Dots Chapter II Motion Teaser"></canvas>
+      <canvas id="stage" width="1920" height="1080" aria-label="Veyra-Dots Chapter II Official Showcase"></canvas>
     </div>
 
     <div class="controls" role="toolbar" aria-label="Playback and export controls">
@@ -96,14 +96,14 @@
       <button id="btnLang" type="button" class="lang-btn">EN / ES</button>
       <button id="btnSound" type="button">Sound: ON</button>
       <div class="scrubber-wrap">
-        <input id="scrubber" type="range" min="0" max="22500" value="0" step="16" aria-label="Timeline scrubber" />
-        <span id="timeLbl" class="time-lbl">00.0 / 22.5s</span>
+        <input id="scrubber" type="range" min="0" max="30000" value="0" step="16" aria-label="Timeline scrubber" />
+        <span id="timeLbl" class="time-lbl">00.0 / 30.0s</span>
       </div>
       <button id="btnExport" type="button" class="primary">Export 60fps + Audio (.webm)</button>
     </div>
 
     <div class="upload-bar">
-      <span><strong>Real Captures (drag &amp; drop or pick):</strong> inject live desktop screenshots into the full-bleed stage</span>
+      <span><strong>Optional Live Desktop Captures (drag &amp; drop):</strong> swap default Nothing/Glass backdrops with your screenshots</span>
       <div class="upload-slots">
         <label class="file-btn">+ Nothing OLED<input type="file" accept="image/*" data-slot="nothingOled" /></label>
         <label class="file-btn">+ Nothing Chalk<input type="file" accept="image/*" data-slot="nothingChalk" /></label>
@@ -111,13 +111,15 @@
         <label class="file-btn">+ Glass Ice<input type="file" accept="image/*" data-slot="glassIce" /></label>
       </div>
     </div>
-    <div id="status" class="status">Kinetic Craft v1 · Per-Theme Typography, Cubic-Bezier Physics &amp; WebAudio (Video + Audio .webm).</div>
+    <div id="status" class="status">Chapter II · 62 Real PNG Icons · 5-Style Live Morph · One UI v1→v2 Laser Wipe · 5-Theme Fusion · 128 BPM WebAudio.</div>
   </main>
 
   <script src="teaser-assets.js"></script>
   <script src="teaser-v2-assets.js"></script>
   <script>
-    const DURATION = 22.5;
+    const DURATION = 30.0;
+    const BPM = 128;
+    const BEAT_SEC = 60 / BPM;
     const canvas = document.getElementById("stage");
     const ctx = canvas.getContext("2d");
     const stageWrap = document.getElementById("stageWrap");
@@ -140,235 +142,150 @@
     let audioCtx = null;
     let audioDest = null;
     let masterGain = null;
+    let lastBeatIdx = -1;
     let firedCues = new Set();
-    const imgs = {};
-    const slotOrder = ["nothingOled", "nothingChalk", "glassCrystal", "glassIce"];
-    let nextDropSlot = 0;
 
-    function loadImg(key, src) {
+    const imgs = {};
+    const iconImgs = { m3: {}, oneui: {}, macos: {}, nothing: {}, glass: {} };
+    const APPS = [
+      { id: "chrome",  name: "Chrome" },
+      { id: "spotify", name: "Spotify" },
+      { id: "youtube", name: "YouTube" },
+      { id: "chatgpt", name: "ChatGPT" },
+      { id: "gemini",  name: "Gemini" },
+      { id: "claude",  name: "Claude" },
+      { id: "vscode",  name: "VS Code" },
+      { id: "github",  name: "GitHub" },
+      { id: "discord", name: "Discord" },
+      { id: "figma",   name: "Figma" },
+      { id: "steam",   name: "Steam" },
+      { id: "notion",  name: "Notion" }
+    ];
+    const THEMES = [
+      { key: "m3",      label: "MATERIAL YOU",      sub: "Expressive Pastel · 84 Icons",  bg: "#FAF6EE", fg: "#1C1917", acc: "#D97706", shape: "#FDE68A" },
+      { key: "oneui",   label: "ONE UI 7",          sub: "Vibrant Squircles · 84 Icons",  bg: "#12141A", fg: "#F8FAFC", acc: "#3E82FF", shape: "rgba(62,130,255,0.16)" },
+      { key: "macos",   label: "macOS SEQUOIA",     sub: "Glass Squircle · 84 Icons",     bg: "#1A1D29", fg: "#FFFFFF", acc: "#EC4899", shape: "rgba(236,72,153,0.18)" },
+      { key: "nothing", label: "NOTHING OS",        sub: "OLED Monochrome · 84 Icons",    bg: "#08080A", fg: "#FFFFFF", acc: "#D71921", shape: "rgba(215,25,33,0.18)" },
+      { key: "glass",   label: "LIQUID PRISM",      sub: "Frosted Refraction · 84 Icons", bg: "#0A1428", fg: "#FFFFFF", acc: "#38BDF8", shape: "rgba(56,189,248,0.20)" }
+    ];
+
+    function loadImg(targetObj, key, src) {
       if (!src) return;
       const im = new Image();
-      im.onload = () => { imgs[key] = im; };
+      im.onload = () => { targetObj[key] = im; };
       im.src = src;
     }
-    Object.entries(window.VEYRA_ASSETS || {}).forEach(([k, v]) => loadImg(k, v));
-    Object.entries(window.VEYRA_V2_ASSETS || {}).forEach(([k, v]) => loadImg(k, v));
 
+    const a1 = window.VEYRA_ASSETS || {};
+    const a2 = window.VEYRA_V2_ASSETS || {};
+    Object.entries(a1).forEach(([k, v]) => loadImg(imgs, k, v));
+    ["nothingOled", "nothingChalk", "glassCrystal", "glassIce"].forEach(k => loadImg(imgs, k, a2[k]));
+    if (a2.icons) {
+      Object.entries(a2.icons).forEach(([pk, map]) => {
+        if (!iconImgs[pk]) iconImgs[pk] = {};
+        Object.entries(map).forEach(([appId, uri]) => loadImg(iconImgs[pk], appId, uri));
+      });
+    }
+
+    const slotOrder = ["nothingOled", "nothingChalk", "glassCrystal", "glassIce"];
+    let nextDropSlot = 0;
     function assignCapture(slot, file) {
-      loadImg(slot, URL.createObjectURL(file));
+      loadImg(imgs, slot, URL.createObjectURL(file));
       const inp = document.querySelector(`input[data-slot="${slot}"]`);
       if (inp && inp.parentElement) inp.parentElement.classList.add("loaded");
       statusEl.textContent = `Loaded real capture [${slot}]: ${file.name}`;
     }
-
     document.querySelectorAll("input[data-slot]").forEach(inp => {
-      inp.addEventListener("change", e => {
-        const file = e.target.files && e.target.files[0];
-        if (file) assignCapture(inp.dataset.slot, file);
-      });
+      inp.addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (f) assignCapture(inp.dataset.slot, f); });
     });
-
     stageWrap.addEventListener("dragover", e => { e.preventDefault(); stageWrap.classList.add("dragover"); });
     stageWrap.addEventListener("dragleave", () => stageWrap.classList.remove("dragover"));
     stageWrap.addEventListener("drop", e => {
-      e.preventDefault();
-      stageWrap.classList.remove("dragover");
-      const files = Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith("image/"));
-      files.forEach(file => {
-        const lower = file.name.toLowerCase();
+      e.preventDefault(); stageWrap.classList.remove("dragover");
+      Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith("image/")).forEach(f => {
+        const l = f.name.toLowerCase();
         let slot = slotOrder[nextDropSlot % slotOrder.length];
-        if (lower.includes("chalk")) slot = "nothingChalk";
-        else if (lower.includes("nothing") || lower.includes("oled")) slot = "nothingOled";
-        else if (lower.includes("ice")) slot = "glassIce";
-        else if (lower.includes("glass") || lower.includes("crystal")) slot = "glassCrystal";
+        if (l.includes("chalk")) slot = "nothingChalk";
+        else if (l.includes("nothing") || l.includes("oled")) slot = "nothingOled";
+        else if (l.includes("ice")) slot = "glassIce";
+        else if (l.includes("glass") || l.includes("crystal")) slot = "glassCrystal";
         else nextDropSlot++;
-        assignCapture(slot, file);
+        assignCapture(slot, f);
       });
     });
 
-    // Exact Cubic-Bezier solver (Kinetic Craft templates.md curves)
+    // Math, Spring & Exact Cubic-Bezier Physics
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, p) => a + (b - a) * p;
+    function spring(p, damp = 5.6, freq = 13.5) {
+      if (p <= 0) return 0; if (p >= 1) return 1;
+      return 1 - Math.exp(-damp * p) * Math.cos(freq * p);
+    }
     function cubicBezier(p1x, p1y, p2x, p2y) {
       const cx = 3 * p1x, bx = 3 * (p2x - p1x) - cx, ax = 1 - cx - bx;
       const cy = 3 * p1y, by = 3 * (p2y - p1y) - cy, ay = 1 - cy - by;
-      const sampleX = u => ((ax * u + bx) * u + cx) * u;
-      const sampleY = u => ((ay * u + by) * u + cy) * u;
-      const sampleDX = u => (3 * ax * u + 2 * bx) * u + cx;
+      const sx = u => ((ax * u + bx) * u + cx) * u;
+      const sy = u => ((ay * u + by) * u + cy) * u;
+      const dx = u => (3 * ax * u + 2 * bx) * u + cx;
       return x => {
-        if (x <= 0) return 0;
-        if (x >= 1) return 1;
+        if (x <= 0) return 0; if (x >= 1) return 1;
         let u = x;
-        for (let i = 0; i < 5; i++) {
-          const d = sampleDX(u);
-          if (Math.abs(d) < 1e-6) break;
-          u -= (sampleX(u) - x) / d;
-        }
-        return sampleY(Math.max(0, Math.min(1, u)));
+        for (let i = 0; i < 5; i++) { const d = dx(u); if (Math.abs(d) < 1e-6) break; u -= (sx(u) - x) / d; }
+        return sy(clamp(u));
       };
     }
+    const easeNothing = cubicBezier(0.20, 0.95, 0.25, 1.00);
+    const easeGlass   = cubicBezier(0.22, 1.00, 0.36, 1.00);
+    const easeOneUI   = cubicBezier(0.05, 0.70, 0.10, 1.00);
+    const easeMacOS   = cubicBezier(0.16, 1.00, 0.30, 1.00);
 
-    const easeNothing = cubicBezier(0.20, 0.95, 0.25, 1.00); // Snappy dry mechanical snap
-    const easeGlass   = cubicBezier(0.22, 1.00, 0.36, 1.00); // Viscous continuous flow
-    const easeOneUI   = cubicBezier(0.05, 0.70, 0.10, 1.00); // Expressive wide deceleration
-    const easeMacOS   = cubicBezier(0.16, 1.00, 0.30, 1.00); // High-precision damped glide
-    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-
-    // Authentic 5x7 Dot-Matrix bitmap font (Nothing OS)
+    // 5x7 Dot-Matrix bitmap glyphs for Nothing OS
     const DOT_FONT = {
-      A: ["01110","10001","10001","11111","10001","10001","10001"],
-      C: ["01110","10001","10000","10000","10000","10001","01110"],
-      D: ["11110","10001","10001","10001","10001","10001","11110"],
-      E: ["11111","10000","10000","11110","10000","10000","11111"],
-      G: ["01110","10001","10000","10111","10001","10001","01110"],
-      H: ["10001","10001","10001","11111","10001","10001","10001"],
-      I: ["11111","00100","00100","00100","00100","00100","11111"],
-      N: ["10001","11001","10101","10011","10001","10001","10001"],
-      O: ["01110","10001","10001","10001","10001","10001","01110"],
-      R: ["11110","10001","10001","11110","10100","10010","10001"],
-      S: ["01111","10000","10000","01110","00001","00001","11110"],
-      T: ["11111","00100","00100","00100","00100","00100","00100"],
-      V: ["10001","10001","10001","10001","10001","01010","00100"],
-      Y: ["10001","10001","01010","00100","00100","00100","00100"],
-      "-": ["00000","00000","00000","11111","00000","00000","00000"],
-      " ": ["000","000","000","000","000","000","000"]
+      A:["01110","10001","10001","11111","10001","10001","10001"],
+      C:["01110","10001","10000","10000","10000","10001","01110"],
+      D:["11110","10001","10001","10001","10001","10001","11110"],
+      E:["11111","10000","10000","11110","10000","10000","11111"],
+      G:["01110","10001","10000","10111","10001","10001","01110"],
+      H:["10001","10001","10001","11111","10001","10001","10001"],
+      I:["11111","00100","00100","00100","00100","00100","11111"],
+      N:["10001","11001","10101","10011","10001","10001","10001"],
+      O:["01110","10001","10001","10001","10001","10001","01110"],
+      R:["11110","10001","10001","11110","10100","10010","10001"],
+      S:["01111","10000","10000","01110","00001","00001","11110"],
+      T:["11111","00100","00100","00100","00100","00100","00100"],
+      V:["10001","10001","10001","10001","10001","01010","00100"],
+      Y:["10001","10001","01010","00100","00100","00100","00100"],
+      "-":["00000","00000","00000","11111","00000","00000","00000"],
+      " ":["000","000","000","000","000","000","000"]
     };
-
-    function drawDotMatrixText(str, cx, cy, step, dotR, color, revealP = 1) {
+    function drawDotMatrix(str, cx, cy, step, dotR, color, rev = 1) {
       const chars = str.toUpperCase().split("");
-      const totalCols = chars.reduce((sum, ch) => sum + (DOT_FONT[ch] ? DOT_FONT[ch][0].length : 3) + 1, -1);
-      const startX = cx - (totalCols * step) / 2;
-      const startY = cy - (7 * step) / 2;
+      const totalCols = chars.reduce((s, ch) => s + (DOT_FONT[ch] ? DOT_FONT[ch][0].length : 3) + 1, -1);
+      const x0 = cx - (totalCols * step) / 2, y0 = cy - (7 * step) / 2;
       ctx.fillStyle = color;
-      let colOffset = 0;
+      let col = 0;
       chars.forEach(ch => {
-        const g = DOT_FONT[ch];
-        if (!g) { colOffset += 4; return; }
-        for (let r = 0; r < 7; r++) {
-          for (let c = 0; c < g[r].length; c++) {
-            if (g[r][c] === "1") {
-              const norm = (colOffset + c + r * 0.5) / (totalCols + 5);
-              const s = easeNothing(clamp((revealP - norm * 0.5) / 0.22));
-              if (s > 0.01) {
-                ctx.beginPath();
-                ctx.arc(startX + (colOffset + c) * step, startY + r * step, dotR * s, 0, Math.PI * 2);
-                ctx.fill();
-              }
-            }
-          }
+        const g = DOT_FONT[ch]; if (!g) { col += 4; return; }
+        for (let r = 0; r < 7; r++) for (let c = 0; c < g[r].length; c++) if (g[r][c] === "1") {
+          const s = easeNothing(clamp((rev - ((col + c + r * 0.5) / (totalCols + 5)) * 0.5) / 0.22));
+          if (s > 0.02) { ctx.beginPath(); ctx.arc(x0 + (col + c) * step, y0 + r * step, dotR * s, 0, Math.PI * 2); ctx.fill(); }
         }
-        colOffset += g[0].length + 1;
+        col += g[0].length + 1;
       });
     }
 
-    const COPY = {
-      EN: {
-        hookSub: "CHAPTER II  //  NOTHING OS  +  LIQUID PRISM GLASS",
-        nothingSub: "OLED MATTE  ·  CHALK  ·  WIRE  —  39 DIRECT2D WIDGETS",
-        nothingStage: "01 // NOTHING OS",
-        glassTitle: "L I Q U I D   P R I S M",
-        glassSub: "135° Specular Bevels · Smoked / Crystal / Ice",
-        glassStage: "02 // LIQUID PRISM GLASS",
-        ecoHead: "5 Suites. 220 Widgets.",
-        ecoStats: "ONE UI 7 · MATERIAL YOU · macOS · NOTHING · GLASS",
-        endSub: "Open Source Rainmeter Suites for Windows 11 · Zero DLLs",
-        endCta: "github.com/Acourd/Veyra-Dots"
-      },
-      ES: {
-        hookSub: "CAPÍTULO II  //  NOTHING OS  +  LIQUID PRISM GLASS",
-        nothingSub: "OLED MATE  ·  CHALK  ·  WIRE  —  39 WIDGETS DIRECT2D",
-        nothingStage: "01 // NOTHING OS",
-        glassTitle: "L I Q U I D   P R I S M",
-        glassSub: "Biseles Especulares 135° · Smoked / Crystal / Ice",
-        glassStage: "02 // LIQUID PRISM GLASS",
-        ecoHead: "5 Suites. 220 Widgets.",
-        ecoStats: "ONE UI 7 · MATERIAL YOU · macOS · NOTHING · GLASS",
-        endSub: "Suites Gratuitas para Windows 11 · Cero DLLs Externos",
-        endCta: "github.com/Acourd/Veyra-Dots"
+    function scallopedPath(cx, cy, rad, petals, depth, rot) {
+      ctx.beginPath();
+      const steps = 120;
+      for (let i = 0; i <= steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        const r = rad * (1 + depth * Math.sin(a * petals + rot));
+        const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
-    };
-
-    // Per-Theme WebAudio Engine routed to BOTH speakers & MediaStreamDestination for .webm export
-    function ensureAudio() {
-      try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          masterGain = audioCtx.createGain();
-          masterGain.gain.value = soundOn ? 1.0 : 0.0;
-          audioDest = audioCtx.createMediaStreamDestination();
-          masterGain.connect(audioCtx.destination);
-          masterGain.connect(audioDest);
-        }
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        masterGain.gain.value = soundOn ? 1.0 : 0.0;
-        return audioCtx;
-      } catch { return null; }
+      ctx.closePath();
     }
-
-    // 1. Nothing / Industrial: bandpass 2.4-4kHz click (18ms) + 60Hz modular sub-thud
-    function playNothingSound(sub = false) {
-      const ac = ensureAudio(); if (!ac) return;
-      const now = ac.currentTime;
-      const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.025), ac.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.006));
-      const src = ac.createBufferSource(); src.buffer = buf;
-      const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 3200; bp.Q.value = 2.4;
-      const g = ac.createGain(); g.gain.setValueAtTime(0.32, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
-      src.connect(bp); bp.connect(g); g.connect(masterGain);
-      src.start(now);
-
-      if (sub) {
-        const osc = ac.createOscillator(), sg = ac.createGain();
-        osc.type = "sine"; osc.frequency.setValueAtTime(68, now); osc.frequency.exponentialRampToValueAtTime(48, now + 0.16);
-        sg.gain.setValueAtTime(0.24, now); sg.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-        osc.connect(sg); sg.connect(masterGain);
-        osc.start(now); osc.stop(now + 0.19);
-      }
-    }
-
-    // 2. Liquid Prism Glass / Spatial: sine+triangle harmonic chord, slow 180ms attack, airy tail
-    function playGlassSound() {
-      const ac = ensureAudio(); if (!ac) return;
-      const now = ac.currentTime;
-      [130.81, 523.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
-        const osc = ac.createOscillator(), g = ac.createGain();
-        osc.type = i % 2 === 0 ? "sine" : "triangle";
-        osc.frequency.setValueAtTime(f, now);
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(i === 0 ? 0.08 : 0.032, now + 0.22);
-        g.gain.exponentialRampToValueAtTime(0.0005, now + 2.3);
-        osc.connect(g); g.connect(masterGain);
-        osc.start(now); osc.stop(now + 2.4);
-      });
-    }
-
-    // 3. One UI / Material You: triangle + lowpass fast 110ms warm pluck
-    function playOneUISound(idx = 0) {
-      const ac = ensureAudio(); if (!ac) return;
-      const now = ac.currentTime;
-      const notes = [392, 493.88, 587.33, 783.99, 987.77];
-      const osc = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain();
-      osc.type = "triangle"; osc.frequency.setValueAtTime(notes[idx % notes.length], now);
-      lp.type = "lowpass"; lp.frequency.setValueAtTime(1800, now); lp.frequency.exponentialRampToValueAtTime(420, now + 0.12);
-      g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-      osc.connect(lp); lp.connect(g); g.connect(masterGain);
-      osc.start(now); osc.stop(now + 0.16);
-    }
-
-    // 4. macOS / Editorial Precision: tactile wood/crystal tap (sine + -14dB 2x harmonic)
-    function playMacOSSound() {
-      const ac = ensureAudio(); if (!ac) return;
-      const now = ac.currentTime;
-      [[420, 0.14], [840, 0.028]].forEach(([f, amp]) => {
-        const osc = ac.createOscillator(), g = ac.createGain();
-        osc.type = "sine"; osc.frequency.setValueAtTime(f, now);
-        g.gain.setValueAtTime(amp, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
-        osc.connect(g); g.connect(masterGain);
-        osc.start(now); osc.stop(now + 0.075);
-      });
-    }
-
     function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
-
     function drawCover(im, x, y, w, h, r = 0, zoom = 1.0) {
       if (!im) return;
       ctx.save();
@@ -380,206 +297,576 @@
       ctx.restore();
     }
 
-    // ACT 0: Dot-Matrix Boot (0.0 - 2.4s)
+    const COPY = {
+      EN: {
+        b1Top: "672 ICONS.", b1Bot: "220 WIDGETS.",
+        b2Pill: "CHAPTER II · 5 DESIGN WORLDS",
+        paradeTag: "CRAFTED ICON BY ICON · 256×256 PNG + 6-FRAME ICO",
+        morphTag: "SAME APPS. 5 ICONIC DESIGN LANGUAGES.",
+        ouTag: "ONE UI EVOLUTION · v1 CLASSIC → v2 OLED PURE",
+        ouV1: "v1 · CLASSIC", ouV2: "v2 · OLED PURE",
+        ouSubV1: "Hard borders · Double boxes · Text glyphs",
+        ouSubV2: "Pure OLED #12141A · Unified Squircles · Direct2D Vectors",
+        nothingCap: "01 // NOTHING OS  —  OLED MATTE → CHALK",
+        glassTitle: "L I Q U I D   P R I S M",
+        glassCap: "02 // LIQUID PRISM GLASS  —  CRYSTAL → ICE",
+        fusionHead: "5 Worlds. Fused Into One Desktop.",
+        fusionStats: "5 SUITES · 220 WIDGETS · 672 ICONS · 0 DLLs · MIT",
+        endSub: "Free & Open Source for Windows 11",
+        endCta: "github.com/Acourd/Veyra-Dots"
+      },
+      ES: {
+        b1Top: "672 ICONOS.", b1Bot: "220 WIDGETS.",
+        b2Pill: "CAPÍTULO II · 5 MUNDOS DE DISEÑO",
+        paradeTag: "ICONO A ICONO · PNG 256×256 + ICO 6 RESOLUCIONES",
+        morphTag: "MISMAS APPS. 5 LENGUAJES VISUALES ICÓNICOS.",
+        ouTag: "EVOLUCIÓN ONE UI · v1 CLÁSICO → v2 OLED PURO",
+        ouV1: "v1 · CLÁSICO", ouV2: "v2 · OLED PURO",
+        ouSubV1: "Bordes duros · Doble caja · Glifos de texto",
+        ouSubV2: "OLED Puro #12141A · Squircles Unificados · Vectores Direct2D",
+        nothingCap: "01 // NOTHING OS  —  OLED MATE → CHALK",
+        glassTitle: "L I Q U I D   P R I S M",
+        glassCap: "02 // LIQUID PRISM GLASS  —  CRYSTAL → ICE",
+        fusionHead: "5 Mundos. Fusionados en Un Escritorio.",
+        fusionStats: "5 SUITES · 220 WIDGETS · 672 ICONOS · 0 DLLs · MIT",
+        endSub: "Gratis y Código Abierto para Windows 11",
+        endCta: "github.com/Acourd/Veyra-Dots"
+      }
+    };
+
+    // ==================== 128 BPM PROCEDURAL WEBAUDIO ENGINE ====================
+    function ensureAudio() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = soundOn ? 0.9 : 0.0;
+          audioDest = audioCtx.createMediaStreamDestination();
+          masterGain.connect(audioCtx.destination);
+          masterGain.connect(audioDest);
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        masterGain.gain.value = soundOn ? 0.9 : 0.0;
+        return audioCtx;
+      } catch { return null; }
+    }
+
+    function playKick(freqStart = 120, gainVal = 0.22) {
+      const ac = ensureAudio(); if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator(), g = ac.createGain();
+      osc.type = "sine"; osc.frequency.setValueAtTime(freqStart, now); osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+      g.gain.setValueAtTime(gainVal, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 0.17);
+    }
+
+    function playMechClick(freq = 3200, amp = 0.22) {
+      const ac = ensureAudio(); if (!ac) return;
+      const now = ac.currentTime;
+      const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.022), ac.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.005));
+      const src = ac.createBufferSource(); src.buffer = buf;
+      const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = 2.6;
+      const g = ac.createGain(); g.gain.setValueAtTime(amp, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+      src.connect(bp); bp.connect(g); g.connect(masterGain); src.start(now);
+    }
+
+    function playPluck(freq, dur = 0.14) {
+      const ac = ensureAudio(); if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain();
+      osc.type = "triangle"; osc.frequency.setValueAtTime(freq, now);
+      lp.type = "lowpass"; lp.frequency.setValueAtTime(2200, now); lp.frequency.exponentialRampToValueAtTime(440, now + dur);
+      g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(lp); lp.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + dur + 0.02);
+    }
+
+    function playGlassChord() {
+      const ac = ensureAudio(); if (!ac) return;
+      const now = ac.currentTime;
+      [130.81, 523.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+        const osc = ac.createOscillator(), g = ac.createGain();
+        osc.type = i % 2 === 0 ? "sine" : "triangle"; osc.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(i === 0 ? 0.07 : 0.028, now + 0.22);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + 2.2);
+        osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 2.3);
+      });
+    }
+
+    function playMacTap() {
+      const ac = ensureAudio(); if (!ac) return;
+      const now = ac.currentTime;
+      [[440, 0.12], [880, 0.024]].forEach(([f, amp]) => {
+        const osc = ac.createOscillator(), g = ac.createGain();
+        osc.type = "sine"; osc.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(amp, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 0.075);
+      });
+    }
+
+    function triggerBeatAudio(sec) {
+      const beatIdx = Math.floor(sec / (BEAT_SEC / 2)); // 8th-note groove
+      if (beatIdx === lastBeatIdx || !playing) return;
+      lastBeatIdx = beatIdx;
+      const isQuarter = beatIdx % 2 === 0;
+      const scale = [261.63, 329.63, 392.0, 493.88, 523.25, 392.0, 440.0, 587.33];
+
+      if (sec < 2.4) {
+        if (isQuarter) playKick(130, 0.2); else playMechClick(3600, 0.14);
+      } else if (sec < 7.4) {
+        // Icon parade groove: snappy kick + crisp pluck per icon
+        if (isQuarter) playKick(115, 0.16);
+        playPluck(scale[beatIdx % scale.length] * 1.25, 0.11);
+      } else if (sec < 11.4) {
+        // 5-Style Morph beat
+        if (isQuarter) playKick(125, 0.18);
+      } else if (sec < 16.6) {
+        // One UI v1 -> v2
+        if (isQuarter) playKick(110, 0.16);
+        if (!isQuarter) playPluck(scale[(beatIdx + 2) % scale.length], 0.12);
+      } else if (sec < 20.1) {
+        // Nothing OS industrial percussion
+        if (isQuarter) { playKick(85, 0.24); playMechClick(2800, 0.22); }
+        else playMechClick(4200, 0.15);
+      } else if (sec < 23.6) {
+        // Liquid Glass — sparse airy shimmer (no harsh kick)
+        if (beatIdx % 4 === 0) playGlassChord();
+      } else if (sec < 27.8) {
+        // 5-Theme Fusion finale
+        if (isQuarter) playKick(130, 0.22);
+        playPluck(scale[beatIdx % scale.length] * 1.5, 0.12);
+      }
+    }
+
+    // ==================== SCENES ====================
+    // BEAT 0 (0.0 - 2.4s): Expressive Cold Open + Dot-Matrix Boot
     function drawColdOpen(W, H, lt) {
-      const isV = H > W;
-      ctx.fillStyle = "#060608"; ctx.fillRect(0, 0, W, H);
-      const step = isV ? Math.round(W * 0.015) : Math.round(W * 0.0115);
-      drawDotMatrixText("VEYRA-DOTS", W / 2, H * 0.46, step, step * 0.4, "#f8fafc", clamp(lt / 1.2));
-      const subP = easeNothing(clamp((lt - 0.7) / 0.6));
-      ctx.save(); ctx.globalAlpha = subP; ctx.textAlign = "center";
-      ctx.fillStyle = "#d71921";
-      ctx.beginPath(); ctx.arc(W / 2, H * (isV ? 0.36 : 0.30), 9 * subP, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = `700 ${Math.round(W * (isV ? 0.022 : 0.013))}px "Cascadia Mono", Consolas, monospace`;
-      ctx.fillText(COPY[lang].hookSub, W / 2, H * (isV ? 0.56 : 0.62));
-      ctx.restore();
-    }
-
-    // ACT 1: NOTHING OS (2.4 - 9.0s)
-    function drawNothingAct(W, H, lt) {
-      const isV = H > W;
-      if (lt < 1.8) {
-        ctx.fillStyle = "#08080a"; ctx.fillRect(0, 0, W, H);
-        ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 1;
-        [0.2, 0.5, 0.8].forEach(f => { ctx.beginPath(); ctx.moveTo(W * f, 0); ctx.lineTo(W * f, H); ctx.stroke(); });
-        [0.25, 0.75].forEach(f => { ctx.beginPath(); ctx.moveTo(0, H * f); ctx.lineTo(W, H * f); ctx.stroke(); });
-        ctx.fillStyle = "#d71921"; ctx.beginPath(); ctx.arc(W * 0.08, H * (isV ? 0.16 : 0.12), 8, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#e4e4e7"; ctx.textAlign = "left";
-        ctx.font = `700 ${isV ? 22 : 18}px "Cascadia Mono", Consolas, monospace`;
-        ctx.fillText("REC // 01  NOTHING OS", W * 0.08 + 22, H * (isV ? 0.16 : 0.12) + 7);
-        const step = isV ? Math.round(W * 0.016) : Math.round(W * 0.013);
-        drawDotMatrixText("NOTHING OS", W / 2, H * 0.48, step, step * 0.4, "#ffffff", clamp(lt / 0.9));
-        ctx.fillStyle = "#a1a1aa"; ctx.textAlign = "center";
-        ctx.font = `700 ${Math.round(W * (isV ? 0.021 : 0.013))}px "Cascadia Mono", Consolas, monospace`;
-        ctx.fillText(COPY[lang].nothingSub, W / 2, H * (isV ? 0.58 : 0.66));
-        return;
-      }
-
-      const st = lt - 1.8;
-      const wipe = easeNothing(clamp((st - 2.1) / 0.65));
-      const isLight = wipe > 0.5;
-      ctx.fillStyle = isLight ? "#eceae3" : "#0a0a0d"; ctx.fillRect(0, 0, W, H);
-
-      const padX = W * 0.06, padY = H * (isV ? 0.18 : 0.10), fw = W * 0.88, fh = H * (isV ? 0.60 : 0.75);
-      const zoom = 1.02 + st * 0.01;
-      ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 48; ctx.shadowOffsetY = 20;
-      rrect(padX, padY, fw, fh, 26); ctx.fillStyle = "#111"; ctx.fill(); ctx.restore();
-
-      drawCover(imgs.nothingOled, padX, padY, fw, fh, 26, zoom);
-      if (wipe > 0) {
-        ctx.save(); ctx.beginPath(); ctx.rect(padX, padY, fw * wipe, fh); ctx.clip();
-        drawCover(imgs.nothingChalk, padX, padY, fw, fh, 26, zoom);
+      const isV = H > W, c = COPY[lang];
+      if (lt < 1.2) {
+        const sp = spring(clamp(lt / 0.65), 5.4, 13.5);
+        ctx.fillStyle = "#FAF6EE"; ctx.fillRect(0, 0, W, H);
+        scallopedPath(W / 2, H / 2, Math.min(W, H) * 0.44 * sp, 8, 0.14, lt * 1.4);
+        ctx.fillStyle = "#FFE0B2"; ctx.fill();
+        ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(sp, sp);
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = "#18181B";
+        ctx.font = `900 ${isV ? 88 : 118}px "Segoe UI Variable Display", sans-serif`;
+        ctx.fillText(c.b1Top, 0, isV ? -56 : -54);
+        ctx.fillStyle = "#FF5470";
+        ctx.fillText(c.b1Bot, 0, isV ? 56 : 66);
         ctx.restore();
-        ctx.fillStyle = "#d71921";
-        ctx.fillRect(padX + fw * wipe - 2, padY, 4, fh);
+      } else {
+        const st = lt - 1.2;
+        ctx.fillStyle = "#07080B"; ctx.fillRect(0, 0, W, H);
+        const step = isV ? Math.round(W * 0.015) : Math.round(W * 0.0115);
+        drawDotMatrix("VEYRA-DOTS", W / 2, H * 0.46, step, step * 0.42, "#FFFFFF", clamp(st / 0.7));
+        const p = easeNothing(clamp((st - 0.25) / 0.5));
+        ctx.save(); ctx.globalAlpha = p; ctx.textAlign = "center";
+        ctx.fillStyle = "#D71921"; ctx.beginPath(); ctx.arc(W / 2, H * (isV ? 0.36 : 0.30), 10 * p, 0, Math.PI * 2); ctx.fill();
+        const pw = Math.min(W * 0.82, 460);
+        rrect(W / 2 - pw / 2, H * 0.58, pw, 48, 24);
+        ctx.fillStyle = "rgba(255,255,255,0.10)"; ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = "#A3E635"; ctx.font = `700 ${isV ? 20 : 17}px "Cascadia Mono", monospace`;
+        ctx.fillText(c.b2Pill, W / 2, H * 0.58 + 30);
+        ctx.restore();
       }
-      rrect(padX, padY, fw, fh, 26); ctx.strokeStyle = isLight ? "#c9c7be" : "#2e2e36"; ctx.lineWidth = 2; ctx.stroke();
-
-      const capY = padY + fh + (isV ? 64 : 52);
-      ctx.textAlign = "left"; ctx.fillStyle = isLight ? "#141416" : "#f4f4f5";
-      ctx.font = `700 ${isV ? 22 : 18}px "Cascadia Mono", Consolas, monospace`;
-      ctx.fillText(COPY[lang].nothingStage, padX, capY);
-      ctx.textAlign = "right"; ctx.fillStyle = "#d71921";
-      ctx.fillText(isLight ? "[ CHALK MODE ]" : "[ OLED MATTE ]", padX + fw, capY);
     }
 
-    // ACT 2: LIQUID PRISM GLASS (9.0 - 15.6s)
-    function drawGlassAct(W, H, lt) {
+    // ACT 1A (2.4 - 7.4s): ICON-BY-ICON KINETIC PARADE (12 Real PNGs flying in one after another!)
+    function drawIconParade(W, H, lt) {
+      const isV = H > W, c = COPY[lang];
+      const progress = (lt / 5.0) * (APPS.length - 1);
+      const activeIdx = Math.round(clamp(progress, 0, APPS.length - 1));
+      const packOrder = ["oneui", "m3", "macos", "nothing", "glass"];
+      const curPackKey = packOrder[Math.floor((lt / 5.0) * packOrder.length) % packOrder.length];
+      const curTheme = THEMES.find(th => th.key === curPackKey) || THEMES[1];
+
+      // Rich stage background adapting to current icon pack
+      ctx.fillStyle = curTheme.bg; ctx.fillRect(0, 0, W, H);
+      const rg = ctx.createRadialGradient(W / 2, H * 0.50, 40, W / 2, H * 0.50, W * 0.52);
+      rg.addColorStop(0, curTheme.shape); rg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+
+      // Top header
+      ctx.textAlign = "center";
+      ctx.fillStyle = curTheme.acc;
+      ctx.font = `700 ${isV ? 20 : 16}px "Cascadia Mono", monospace`;
+      ctx.fillText(c.paradeTag, W / 2, H * (isV ? 0.14 : 0.13));
+
+      ctx.fillStyle = curTheme.fg;
+      ctx.font = `800 ${isV ? 54 : 52}px "Segoe UI Variable Display", sans-serif`;
+      ctx.fillText(curTheme.label, W / 2, H * (isV ? 0.21 : 0.21));
+
+      // 3D curved perspective icon ribbon — icons arriving one after another!
+      const spacing = isV ? 210 : 245;
+      const baseSize = isV ? 210 : 230;
+      const cy = H * 0.52;
+      for (let i = 0; i < APPS.length; i++) {
+        const diff = i - progress;
+        if (Math.abs(diff) > 3.6) continue;
+        const x = W / 2 + diff * spacing;
+        const dist = Math.abs(diff);
+        const scale = Math.max(0.45, 1.18 - dist * 0.26);
+        const y = cy + Math.pow(dist, 1.6) * 26;
+        const alpha = clamp(1.15 - dist * 0.34);
+        const sz = baseSize * scale;
+        const im = iconImgs[curPackKey] && iconImgs[curPackKey][APPS[i].id];
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.rotate(diff * 0.06);
+        ctx.shadowColor = "rgba(0,0,0,0.45)";
+        ctx.shadowBlur = dist < 0.5 ? 46 : 22;
+        ctx.shadowOffsetY = dist < 0.5 ? 24 : 12;
+        if (im) ctx.drawImage(im, -sz / 2, -sz / 2, sz, sz);
+        // Subtle glossy floor reflection for hero icon
+        if (dist < 0.7 && im) {
+          ctx.save();
+          ctx.shadowColor = "transparent";
+          ctx.globalAlpha = alpha * 0.16;
+          ctx.scale(1, -0.32);
+          ctx.drawImage(im, -sz / 2, -sz * 2.15, sz, sz);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // Active App pill at bottom
+      const appName = APPS[activeIdx].name.toUpperCase();
+      const pw = isV ? 340 : 300;
+      rrect(W / 2 - pw / 2, H * (isV ? 0.78 : 0.80), pw, 54, 27);
+      ctx.fillStyle = curTheme.acc; ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `800 ${isV ? 24 : 22}px "Segoe UI Variable Display", sans-serif`;
+      ctx.fillText(`${String(activeIdx + 1).padStart(2, "0")} · ${appName}`, W / 2, H * (isV ? 0.78 : 0.80) + 35);
+    }
+
+    // ACT 1B (7.4 - 11.4s): 5-STYLE LIVE HERO MORPH (Chrome · ChatGPT · Spotify morphing across all 5 worlds!)
+    function drawFiveStyleMorph(W, H, lt) {
+      const isV = H > W, c = COPY[lang];
+      const idx = Math.min(4, Math.floor(lt / 0.8));
+      const local = (lt - idx * 0.8) / 0.8;
+      const th = THEMES[idx];
+      const pop = spring(clamp(local / 0.55), 5.8, 13.5);
+
+      ctx.fillStyle = th.bg; ctx.fillRect(0, 0, W, H);
+      // Brand-specific ambient geometry
+      if (th.key === "m3") {
+        scallopedPath(W / 2, H / 2, Math.min(W, H) * 0.45 * pop, 8, 0.12, lt * 1.2);
+        ctx.fillStyle = th.shape; ctx.fill();
+      } else if (th.key === "nothing") {
+        ctx.strokeStyle = "rgba(255,255,255,0.09)"; ctx.lineWidth = 1;
+        [0.2, 0.5, 0.8].forEach(f => { ctx.beginPath(); ctx.moveTo(W * f, 0); ctx.lineTo(W * f, H); ctx.stroke(); });
+        ctx.fillStyle = "#D71921"; ctx.beginPath(); ctx.arc(W * 0.08, H * 0.14, 9, 0, Math.PI * 2); ctx.fill();
+      } else {
+        const rg = ctx.createRadialGradient(W / 2, H / 2, 30, W / 2, H / 2, W * 0.46);
+        rg.addColorStop(0, th.shape); rg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+      }
+
+      // Per-theme authentic headline typography
+      ctx.textAlign = "center";
+      ctx.fillStyle = th.acc;
+      ctx.font = `700 ${isV ? 20 : 16}px "Cascadia Mono", monospace`;
+      ctx.fillText(c.morphTag, W / 2, H * (isV ? 0.14 : 0.13));
+
+      if (th.key === "nothing") {
+        const step = isV ? 14 : 11;
+        drawDotMatrix("NOTHING OS", W / 2, H * (isV ? 0.23 : 0.23), step, step * 0.42, "#FFFFFF", 1);
+      } else if (th.key === "glass") {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = `300 ${isV ? 54 : 62}px "Segoe UI Variable Display Light", "Segoe UI Light", sans-serif`;
+        ctx.fillText("L I Q U I D   P R I S M", W / 2, H * (isV ? 0.23 : 0.24));
+      } else {
+        ctx.fillStyle = th.fg;
+        ctx.font = `900 ${isV ? 58 : 66}px "Segoe UI Variable Display", sans-serif`;
+        ctx.fillText(th.label, W / 2, H * (isV ? 0.23 : 0.24));
+      }
+
+      // Hero Trio morphing simultaneously in exact current theme!
+      const trio = ["chrome", "chatgpt", "spotify"];
+      const gap = isV ? 250 : 320;
+      const sz = (isV ? 200 : 250) * lerp(0.75, 1.0, pop);
+      trio.forEach((appId, ti) => {
+        const im = iconImgs[th.key] && iconImgs[th.key][appId];
+        const x = W / 2 + (ti - 1) * gap;
+        const y = H * 0.54 + (ti === 1 ? -18 : 16);
+        const s = ti === 1 ? sz * 1.14 : sz * 0.92;
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 44; ctx.shadowOffsetY = 20;
+        if (im) ctx.drawImage(im, x - s / 2, y - s / 2, s, s);
+        ctx.restore();
+      });
+
+      // Theme progress dots bottom
+      THEMES.forEach((item, ti) => {
+        ctx.fillStyle = ti === idx ? item.acc : "rgba(148,163,184,0.35)";
+        ctx.beginPath(); ctx.arc(W / 2 + (ti - 2) * 34, H * 0.85, ti === idx ? 9 : 6, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    // ACT 2 (11.4 - 16.6s): ONE UI v1 (CLASSIC) → ONE UI v2 (OLED PURE) LASER COMPARISON!
+    function drawOneUICardSet(W, H, isV2) {
+      const isV = H > W, c = COPY[lang];
+      ctx.fillStyle = isV2 ? "#0A0D14" : "#14171F";
+      ctx.fillRect(0, 0, W, H);
+      if (isV2) {
+        const g = ctx.createRadialGradient(W * 0.5, H * 0.5, 40, W * 0.5, H * 0.5, W * 0.55);
+        g.addColorStop(0, "rgba(62,130,255,0.22)"); g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      }
+
+      // Header
+      ctx.textAlign = "center";
+      ctx.fillStyle = isV2 ? "#3E82FF" : "#94A3B8";
+      ctx.font = `700 ${isV ? 20 : 16}px "Cascadia Mono", monospace`;
+      ctx.fillText(c.ouTag, W / 2, H * 0.12);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `900 ${isV ? 52 : 56}px "Segoe UI Variable Display", sans-serif`;
+      ctx.fillText(isV2 ? c.ouV2 : c.ouV1, W / 2, H * 0.20);
+      ctx.fillStyle = isV2 ? "#93C5FD" : "#94A3B8";
+      ctx.font = `600 ${isV ? 20 : 18}px "Segoe UI Variable Text", sans-serif`;
+      ctx.fillText(isV2 ? c.ouSubV2 : c.ouSubV1, W / 2, H * 0.255);
+
+      const cx = W / 2, cy = H * 0.56;
+      const surf = isV2 ? "#12141A" : "#1B1D24";
+      const brd  = isV2 ? "rgba(255,255,255,0.08)" : "#414A5B";
+      const rad  = isV2 ? 32 : 22;
+
+      // 1. OneUINowBar comparison (top center)
+      const nbW = isV ? 680 : 620, nbH = 112;
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 32; ctx.shadowOffsetY = 14;
+      rrect(cx - nbW / 2, cy - 220, nbW, nbH, 56);
+      ctx.fillStyle = surf; ctx.fill(); ctx.restore();
+      rrect(cx - nbW / 2, cy - 220, nbW, nbH, 56);
+      ctx.strokeStyle = brd; ctx.lineWidth = isV2 ? 1.5 : 3; ctx.stroke();
+
+      // Accent pill inside NowBar
+      ctx.fillStyle = isV2 ? "#3E82FF" : "#3B82F6";
+      ctx.beginPath(); ctx.arc(cx - nbW / 2 + 60, cy - 164, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "left";
+      ctx.font = `800 30px "Segoe UI Variable Display", sans-serif`;
+      ctx.fillText("23:06", cx - nbW / 2 + 114, cy - 170);
+      ctx.fillStyle = "#94A3B8"; ctx.font = `600 18px "Segoe UI Variable Text", sans-serif`;
+      ctx.fillText("NOW BAR · DIRECT2D", cx - nbW / 2 + 114, cy - 140);
+
+      // Play & Next buttons (v1 broken text glyphs vs v2 crisp Direct2D vectors!)
+      const bx = cx + nbW / 2 - 128, by = cy - 164;
+      ctx.fillStyle = isV2 ? "#1E222D" : "#2B2F3A";
+      ctx.beginPath(); ctx.arc(bx, by, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(bx + 72, by, 28, 0, Math.PI * 2); ctx.fill();
+      if (isV2) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.moveTo(bx - 7, by - 11); ctx.lineTo(bx + 12, by); ctx.lineTo(bx - 7, by + 11); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(bx + 64, by - 11); ctx.lineTo(bx + 78, by); ctx.lineTo(bx + 64, by + 11); ctx.fill();
+        ctx.fillRect(bx + 80, by - 11, 4, 22);
+      } else {
+        ctx.fillStyle = "#94A3B8"; ctx.textAlign = "center"; ctx.font = `700 22px Consolas, monospace`;
+        ctx.fillText("?", bx, by + 8); ctx.fillText("?", bx + 72, by + 8);
+      }
+
+      // 2. OneUIQuickApps comparison (center: v1 double-boxed monochrome vs v2 real unified squircles!)
+      const qaW = isV ? 720 : 660, qaH = 310;
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.52)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+      rrect(cx - qaW / 2, cy - 70, qaW, qaH, rad);
+      ctx.fillStyle = surf; ctx.fill(); ctx.restore();
+      rrect(cx - qaW / 2, cy - 70, qaW, qaH, rad);
+      ctx.strokeStyle = brd; ctx.lineWidth = isV2 ? 1.5 : 3; ctx.stroke();
+
+      if (!isV2) {
+        // Old inner MosaicDeck double box
+        rrect(cx - qaW / 2 + 22, cy - 48, qaW - 44, qaH - 44, 18);
+        ctx.fillStyle = "#22252E"; ctx.fill();
+      }
+      const qaApps = ["chrome", "youtube", "gmail", "spotify", "whatsapp", "vscode", "github", "notion"];
+      qaApps.forEach((appId, idx) => {
+        const col = idx % 4, row = Math.floor(idx / 4);
+        const ix = cx - qaW / 2 + 92 + col * ((qaW - 184) / 3);
+        const iy = cy + 16 + row * 136;
+        if (isV2) {
+          const im = iconImgs.oneui && iconImgs.oneui[appId];
+          if (im) ctx.drawImage(im, ix - 48, iy - 48, 96, 96);
+        } else {
+          rrect(ix - 44, iy - 44, 88, 88, 18);
+          ctx.fillStyle = "#2B2F3A"; ctx.fill();
+          ctx.fillStyle = "#CBD5E1"; ctx.textAlign = "center"; ctx.font = `700 18px "Segoe UI", sans-serif`;
+          ctx.fillText(appId.slice(0, 2).toUpperCase(), ix, iy + 6);
+        }
+      });
+    }
+
+    function drawOneUIEvolution(W, H, lt) {
+      // Smooth scanner: holds v1 briefly, sweeps to v2, bounces gently at center for comparison, then finishes full v2!
+      let split = 0;
+      if (lt < 0.7) split = 0;
+      else if (lt < 2.2) split = easeOneUI((lt - 0.7) / 1.5);
+      else if (lt < 3.4) split = lerp(1.0, 0.5, easeOneUI((lt - 2.2) / 1.2));
+      else split = lerp(0.5, 1.0, easeOneUI(clamp((lt - 3.4) / 1.2)));
+
+      drawOneUICardSet(W, H, false);
+      if (split > 0.002) {
+        ctx.save();
+        ctx.beginPath(); ctx.rect(0, 0, W * split, H); ctx.clip();
+        drawOneUICardSet(W, H, true);
+        ctx.restore();
+        // Glowing Samsung Blue laser divider
+        const lx = W * split;
+        ctx.save();
+        ctx.shadowColor = "#3E82FF"; ctx.shadowBlur = 24;
+        ctx.fillStyle = "#60A5FA"; ctx.fillRect(lx - 2, 0, 4, H);
+        ctx.restore();
+      }
+    }
+
+    // ACT 3A (16.6 - 20.1s): NOTHING OS (OLED -> CHALK + Real Dot-Matrix Header + Icon Dock)
+    function drawNothingShowcase(W, H, lt) {
       const isV = H > W;
-      const mix = lt < 1.8 ? 0 : easeGlass(clamp((lt - 4.0) / 1.0));
+      const wipe = easeNothing(clamp((lt - 1.5) / 0.7));
+      const isLight = wipe > 0.5;
+      ctx.fillStyle = isLight ? "#ECEAE3" : "#08080A"; ctx.fillRect(0, 0, W, H);
+
+      const step = isV ? 11 : 8;
+      drawDotMatrix("NOTHING OS", W / 2, H * 0.08, step, step * 0.4, isLight ? "#141416" : "#FFFFFF", 1);
+
+      const px = W * 0.07, py = H * 0.15, fw = W * 0.86, fh = H * 0.66;
+      const zoom = 1.02 + lt * 0.012;
+      drawCover(imgs.nothingOled, px, py, fw, fh, 26, zoom);
+      if (wipe > 0) {
+        ctx.save(); ctx.beginPath(); ctx.rect(px, py, fw * wipe, fh); ctx.clip();
+        drawCover(imgs.nothingChalk, px, py, fw, fh, 26, zoom); ctx.restore();
+        ctx.fillStyle = "#D71921"; ctx.fillRect(px + fw * wipe - 2, py, 4, fh);
+      }
+      rrect(px, py, fw, fh, 26); ctx.strokeStyle = isLight ? "#C9C7BE" : "#2C2C34"; ctx.lineWidth = 2; ctx.stroke();
+
+      // Floating real Nothing monochrome icon dock at bottom!
+      const dockApps = ["chrome", "youtube", "chatgpt", "gemini", "claude", "spotify"];
+      const dGap = isV ? 112 : 126;
+      dockApps.forEach((a, i) => {
+        const im = iconImgs.nothing && iconImgs.nothing[a];
+        const x = W / 2 + (i - 2.5) * dGap;
+        const y = H * 0.89 + Math.sin(lt * 3 + i) * 3;
+        if (im) ctx.drawImage(im, x - 44, y - 44, 88, 88);
+      });
+    }
+
+    // ACT 3B (20.1 - 23.6s): LIQUID PRISM GLASS (CRYSTAL -> ICE + Specular Sweep + Real Frosted Icons)
+    function drawGlassShowcase(W, H, lt) {
+      const isV = H > W;
+      const mix = easeGlass(clamp((lt - 1.6) / 1.0));
       const isIce = mix > 0.5;
       const bg = ctx.createLinearGradient(0, 0, W, H);
-      bg.addColorStop(0, isIce ? "#dbeafe" : "#070d1a");
-      bg.addColorStop(0.5, isIce ? "#e0e7ff" : "#152347");
-      bg.addColorStop(1, isIce ? "#cffafe" : "#0b1326");
+      bg.addColorStop(0, isIce ? "#DBEAFE" : "#070D1A");
+      bg.addColorStop(0.5, isIce ? "#E0E7FF" : "#152347");
+      bg.addColorStop(1, isIce ? "#CFFAFE" : "#0B1326");
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
-      const g1 = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.45, W * 0.5);
-      g1.addColorStop(0, isIce ? "rgba(255,255,255,0.55)" : "rgba(56,189,248,0.28)");
-      g1.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = "center"; ctx.fillStyle = isIce ? "#0F172A" : "#FFFFFF";
+      ctx.font = `300 ${isV ? 46 : 44}px "Segoe UI Variable Display Light", "Segoe UI Light", sans-serif`;
+      ctx.fillText(COPY[lang].glassTitle, W / 2, H * 0.095);
 
-      if (lt < 1.8) {
-        const p = easeGlass(clamp(lt / 1.1));
-        ctx.save(); ctx.globalAlpha = p; ctx.textAlign = "center";
-        ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(W / 2, H * 0.47, (isV ? 110 : 140) + p * 60, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = "#ffffff";
-        ctx.font = `300 ${Math.round(W * (isV ? 0.056 : 0.044))}px "Segoe UI Variable Display Light", "Segoe UI Light", sans-serif`;
-        ctx.fillText(COPY[lang].glassTitle, W / 2, H * 0.50);
-        ctx.fillStyle = "#bae6fd";
-        ctx.font = `400 ${Math.round(W * (isV ? 0.025 : 0.015))}px "Segoe UI Variable Text", sans-serif`;
-        ctx.fillText(COPY[lang].glassSub, W / 2, H * (isV ? 0.56 : 0.58));
-        ctx.restore();
-        return;
-      }
+      const floatY = Math.sin(lt * 1.7) * 6;
+      const px = W * 0.07, py = H * 0.15 + floatY, fw = W * 0.86, fh = H * 0.65;
+      drawCover(imgs.glassCrystal, px, py, fw, fh, 30, 1.03);
+      if (mix > 0) { ctx.save(); ctx.globalAlpha = mix; drawCover(imgs.glassIce, px, py, fw, fh, 30, 1.03); ctx.restore(); }
 
-      const st = lt - 1.8;
-      const floatY = Math.sin(st * 1.5) * 7;
-      const padX = W * 0.06, padY = H * (isV ? 0.18 : 0.10) + floatY, fw = W * 0.88, fh = H * (isV ? 0.60 : 0.75);
-      const zoom = 1.02 + st * 0.01;
+      const rim = ctx.createLinearGradient(px, py, px + fw, py + fh);
+      rim.addColorStop(0, "rgba(255,255,255,0.95)"); rim.addColorStop(0.5, "rgba(255,255,255,0.3)"); rim.addColorStop(1, "rgba(125,211,252,0.9)");
+      rrect(px, py, fw, fh, 30); ctx.strokeStyle = rim; ctx.lineWidth = 3; ctx.stroke();
 
-      ctx.save(); ctx.shadowColor = isIce ? "rgba(15,23,42,0.18)" : "rgba(0,0,0,0.62)";
-      ctx.shadowBlur = 52; ctx.shadowOffsetY = 22;
-      rrect(padX, padY, fw, fh, 30); ctx.fillStyle = "#0e1526"; ctx.fill(); ctx.restore();
+      const sx = px + ((lt * 460) % (fw + 360)) - 180;
+      ctx.save(); rrect(px, py, fw, fh, 30); ctx.clip();
+      const sw = ctx.createLinearGradient(sx - 160, py, sx + 160, py + fh);
+      sw.addColorStop(0, "rgba(255,255,255,0)"); sw.addColorStop(0.5, "rgba(255,255,255,0.24)"); sw.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = sw; ctx.fillRect(px, py, fw, fh); ctx.restore();
 
-      drawCover(imgs.glassCrystal, padX, padY, fw, fh, 30, zoom);
-      if (mix > 0) {
-        ctx.save(); ctx.globalAlpha = mix;
-        drawCover(imgs.glassIce, padX, padY, fw, fh, 30, zoom);
-        ctx.restore();
-      }
-      const rim = ctx.createLinearGradient(padX, padY, padX + fw, padY + fh);
-      rim.addColorStop(0, "rgba(255,255,255,0.95)"); rim.addColorStop(0.5, "rgba(255,255,255,0.30)"); rim.addColorStop(1, "rgba(125,211,252,0.90)");
-      rrect(padX, padY, fw, fh, 30); ctx.strokeStyle = rim; ctx.lineWidth = 3; ctx.stroke();
-
-      const sx = padX + ((st * 400) % (fw + 360)) - 180;
-      ctx.save(); rrect(padX, padY, fw, fh, 30); ctx.clip();
-      const sw = ctx.createLinearGradient(sx - 160, padY, sx + 160, padY + fh);
-      sw.addColorStop(0, "rgba(255,255,255,0)"); sw.addColorStop(0.5, "rgba(255,255,255,0.22)"); sw.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.fillStyle = sw; ctx.fillRect(padX, padY, fw, fh); ctx.restore();
-
-      const capY = H * (isV ? 0.84 : 0.92);
-      ctx.textAlign = "left"; ctx.fillStyle = isIce ? "#0f172a" : "#f8fafc";
-      ctx.font = `300 ${isV ? 26 : 22}px "Segoe UI Variable Display Light", "Segoe UI Light", sans-serif`;
-      ctx.fillText(COPY[lang].glassStage, padX, capY);
-      ctx.textAlign = "right"; ctx.fillStyle = isIce ? "#0284c7" : "#7dd3fc";
-      ctx.font = `600 ${isV ? 20 : 18}px "Segoe UI Variable Text", sans-serif`;
-      ctx.fillText(isIce ? "ICE · FROSTED" : "CRYSTAL · PRISM", padX + fw, capY);
+      const dockApps = ["chrome", "spotify", "chatgpt", "gemini", "discord", "figma"];
+      const dGap = isV ? 112 : 126;
+      dockApps.forEach((a, i) => {
+        const im = iconImgs.glass && iconImgs.glass[a];
+        const x = W / 2 + (i - 2.5) * dGap;
+        const y = H * 0.89 + Math.cos(lt * 2.2 + i) * 4;
+        if (im) ctx.drawImage(im, x - 44, y - 44, 88, 88);
+      });
     }
 
-    // ACT 3: 5-Suite Ecosystem (15.6 - 20.0s)
-    function drawEcosystemAct(W, H, lt) {
-      const isV = H > W;
-      ctx.fillStyle = "#090c14"; ctx.fillRect(0, 0, W, H);
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#ffffff";
-      ctx.font = `800 ${Math.round(W * (isV ? 0.068 : 0.044))}px "Segoe UI Variable Display", sans-serif`;
-      ctx.fillText(COPY[lang].ecoHead, W / 2, H * (isV ? 0.16 : 0.16));
+    // ACT 4 (23.6 - 27.8s): THE 5-THEME FUSION WALL (Real Screenshots + Real Icon Emblems!)
+    function drawFusionWall(W, H, lt) {
+      const isV = H > W, c = COPY[lang];
+      ctx.fillStyle = "#080B12"; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = "center"; ctx.fillStyle = "#FFFFFF";
+      ctx.font = `900 ${isV ? 52 : 54}px "Segoe UI Variable Display", sans-serif`;
+      ctx.fillText(c.fusionHead, W / 2, H * 0.13);
 
-      const cards = [
-        { img: imgs.oneuiBlueDark,   name: "ONE UI 7",     col: "#3e82ff" },
-        { img: imgs.m3AmberDark,     name: "MATERIAL YOU", col: "#f59e0b" },
-        { img: imgs.macGraphiteDark, name: "macOS",        col: "#ec4899" },
-        { img: imgs.nothingOled,     name: "NOTHING OS",   col: "#d71921" },
-        { img: imgs.glassCrystal,    name: "LIQUID PRISM", col: "#38bdf8" }
+      const worlds = [
+        { img: imgs.oneuiBlueDark,   icon: iconImgs.oneui.chrome,   name: "ONE UI 7",     col: "#3E82FF" },
+        { img: imgs.m3AmberDark,     icon: iconImgs.m3.spotify,     name: "MATERIAL YOU", col: "#F59E0B" },
+        { img: imgs.macGraphiteDark, icon: iconImgs.macos.chatgpt,  name: "macOS",        col: "#EC4899" },
+        { img: imgs.nothingOled,     icon: iconImgs.nothing.gemini, name: "NOTHING OS",   col: "#D71921" },
+        { img: imgs.glassCrystal,    icon: iconImgs.glass.figma,    name: "LIQUID PRISM", col: "#38BDF8" }
       ];
 
       if (isV) {
-        // Safe-zone stacked cards for 9:16 vertical Reels/Shorts
-        const cw = W * 0.84, ch = H * 0.115, gap = H * 0.014, sx = W * 0.08;
-        cards.forEach((card, i) => {
-          const p = easeOneUI(clamp((lt - i * 0.14) / 0.55));
-          const y = H * 0.21 + i * (ch + gap) + (1 - p) * 60;
+        const cw = W * 0.86, ch = H * 0.12, gap = H * 0.015, sx = W * 0.07;
+        worlds.forEach((w, i) => {
+          const p = easeOneUI(clamp((lt - i * 0.12) / 0.55));
+          const y = H * 0.19 + i * (ch + gap) + (1 - p) * 60;
           ctx.save(); ctx.globalAlpha = p;
-          drawCover(card.img, sx, y, cw, ch, 22, 1.04);
-          rrect(sx, y, cw, ch, 22); ctx.strokeStyle = card.col; ctx.lineWidth = 2.5; ctx.stroke();
-          rrect(sx + 18, y + ch / 2 - 20, 210, 40, 20);
-          ctx.fillStyle = "rgba(8,10,16,0.84)"; ctx.fill();
-          ctx.fillStyle = "#ffffff"; ctx.font = `700 18px "Segoe UI Variable Text", sans-serif`;
-          ctx.fillText(card.name, sx + 123, y + ch / 2 + 6);
+          drawCover(w.img, sx, y, cw, ch, 22, 1.04);
+          rrect(sx, y, cw, ch, 22); ctx.strokeStyle = w.col; ctx.lineWidth = 2.5; ctx.stroke();
+          if (w.icon) ctx.drawImage(w.icon, sx + 22, y + ch / 2 - 42, 84, 84);
+          ctx.textAlign = "left"; ctx.fillStyle = "#FFFFFF"; ctx.font = `800 26px "Segoe UI Variable Display", sans-serif`;
+          ctx.fillText(w.name, sx + 124, y + ch / 2 + 9);
           ctx.restore();
         });
       } else {
-        const cw = W * 0.17, ch = H * 0.54, gap = W * 0.016;
-        const sx = (W - (cards.length * cw + (cards.length - 1) * gap)) / 2;
-        cards.forEach((card, i) => {
-          const p = easeOneUI(clamp((lt - i * 0.14) / 0.55));
-          const x = sx + i * (cw + gap), y = H * 0.23 + (1 - p) * 100;
+        const cw = W * 0.172, ch = H * 0.56, gap = W * 0.015;
+        const sx = (W - (worlds.length * cw + (worlds.length - 1) * gap)) / 2;
+        worlds.forEach((w, i) => {
+          const p = easeOneUI(clamp((lt - i * 0.12) / 0.55));
+          const x = sx + i * (cw + gap), y = H * 0.21 + (1 - p) * 100;
           ctx.save(); ctx.globalAlpha = p;
-          drawCover(card.img, x, y, cw, ch, 26, 1.06);
-          rrect(x, y, cw, ch, 26); ctx.strokeStyle = card.col; ctx.lineWidth = 2.5; ctx.stroke();
+          drawCover(w.img, x, y, cw, ch, 26, 1.06);
+          rrect(x, y, cw, ch, 26); ctx.strokeStyle = w.col; ctx.lineWidth = 2.5; ctx.stroke();
+          if (w.icon) {
+            ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 24;
+            ctx.drawImage(w.icon, x + cw / 2 - 48, y + ch - 148, 96, 96);
+            ctx.shadowColor = "transparent";
+          }
           rrect(x + 14, y + ch - 46, cw - 28, 34, 17);
-          ctx.fillStyle = "rgba(8,10,16,0.84)"; ctx.fill();
-          ctx.fillStyle = "#ffffff"; ctx.font = `700 13px "Segoe UI Variable Text", sans-serif`;
-          ctx.fillText(card.name, x + cw / 2, y + ch - 24);
+          ctx.fillStyle = "rgba(8,10,16,0.86)"; ctx.fill();
+          ctx.fillStyle = "#FFFFFF"; ctx.font = `700 13px "Segoe UI Variable Text", sans-serif`;
+          ctx.fillText(w.name, x + cw / 2, y + ch - 24);
           ctx.restore();
         });
       }
 
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = `700 ${Math.round(W * (isV ? 0.022 : 0.0095))}px "Cascadia Mono", monospace`;
-      ctx.fillText(COPY[lang].ecoStats, W / 2, H * 0.88);
+      ctx.fillStyle = "#94A3B8"; ctx.font = `700 ${isV ? 20 : 18}px "Cascadia Mono", monospace`;
+      ctx.fillText(c.fusionStats, W / 2, H * 0.89);
     }
 
-    // ACT 4: Clean End Card (20.0 - 22.5s)
+    // ACT 5 (27.8 - 30.0s): END CARD
     function drawEndCard(W, H, lt) {
-      const isV = H > W;
-      const p = easeMacOS(clamp(lt / 0.8));
-      ctx.fillStyle = "#06070a"; ctx.fillRect(0, 0, W, H);
+      const isV = H > W, c = COPY[lang];
+      const p = easeMacOS(clamp(lt / 0.7));
+      ctx.fillStyle = "#06070A"; ctx.fillRect(0, 0, W, H);
       ctx.save(); ctx.globalAlpha = p; ctx.textAlign = "center";
       const step = isV ? Math.round(W * 0.014) : Math.round(W * 0.0105);
-      drawDotMatrixText("VEYRA-DOTS", W / 2, H * 0.43, step, step * 0.4, "#ffffff", 1);
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = `400 ${Math.round(W * (isV ? 0.026 : 0.017))}px "Segoe UI Variable Text", sans-serif`;
-      ctx.fillText(COPY[lang].endSub, W / 2, H * (isV ? 0.52 : 0.56));
+      drawDotMatrix("VEYRA-DOTS", W / 2, H * 0.42, step, step * 0.42, "#FFFFFF", 1);
+      ["#F59E0B", "#3E82FF", "#EC4899", "#D71921", "#38BDF8"].forEach((col, i) => {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(W / 2 + (i - 2) * 32, H * 0.51, 7, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = "#94A3B8"; ctx.font = `500 ${isV ? 26 : 20}px "Segoe UI Variable Text", sans-serif`;
+      ctx.fillText(c.endSub, W / 2, H * 0.58);
       const bw = Math.min(W * 0.82, 520);
-      rrect(W / 2 - bw / 2, H * (isV ? 0.58 : 0.63), bw, 56, 28);
+      rrect(W / 2 - bw / 2, H * 0.64, bw, 56, 28);
       ctx.fillStyle = "rgba(255,255,255,0.09)"; ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = "#7dd3fc"; ctx.font = `700 ${isV ? 22 : 21}px "Cascadia Mono", monospace`;
-      ctx.fillText(COPY[lang].endCta, W / 2, H * (isV ? 0.58 : 0.63) + 35);
+      ctx.strokeStyle = "rgba(255,255,255,0.24)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#7DD3FC"; ctx.font = `700 ${isV ? 22 : 21}px "Cascadia Mono", monospace`;
+      ctx.fillText(c.endCta, W / 2, H * 0.64 + 35);
       ctx.restore();
     }
 
@@ -587,24 +874,25 @@
 
     function render(sec) {
       const W = canvas.width, H = canvas.height;
-      if (sec < 2.4) {
-        cue("c0", () => playNothingSound(false));
-        drawColdOpen(W, H, sec);
-      } else if (sec < 9.0) {
-        cue("n0", () => playNothingSound(true));
-        if (sec > 4.2) cue("n1", () => playNothingSound(false));
-        if (sec > 6.3) cue("n2", () => playNothingSound(true));
-        drawNothingAct(W, H, sec - 2.4);
-      } else if (sec < 15.6) {
-        cue("g0", () => playGlassSound());
-        if (sec > 13.0) cue("g1", () => playGlassSound());
-        drawGlassAct(W, H, sec - 9.0);
-      } else if (sec < 20.0) {
-        [0, 1, 2, 3, 4].forEach(i => { if (sec > 15.6 + i * 0.25) cue(`e${i}`, () => playOneUISound(i)); });
-        drawEcosystemAct(W, H, sec - 15.6);
-      } else {
-        cue("end", () => playMacOSSound());
-        drawEndCard(W, H, sec - 20.0);
+      triggerBeatAudio(sec);
+      if (sec < 2.4) drawColdOpen(W, H, sec);
+      else if (sec < 7.4) drawIconParade(W, H, sec - 2.4);
+      else if (sec < 11.4) {
+        const mIdx = Math.min(4, Math.floor((sec - 7.4) / 0.8));
+        cue(`morph_${mIdx}`, () => {
+          if (mIdx === 2) playMacTap();
+          else if (mIdx === 3) playMechClick(3000, 0.28);
+          else if (mIdx === 4) playGlassChord();
+          else playPluck(440 + mIdx * 90, 0.15);
+        });
+        drawFiveStyleMorph(W, H, sec - 7.4);
+      } else if (sec < 16.6) drawOneUIEvolution(W, H, sec - 11.4);
+      else if (sec < 20.1) drawNothingShowcase(W, H, sec - 16.6);
+      else if (sec < 23.6) drawGlassShowcase(W, H, sec - 20.1);
+      else if (sec < 27.8) drawFusionWall(W, H, sec - 23.6);
+      else {
+        cue("endHit", () => playMacTap());
+        drawEndCard(W, H, sec - 27.8);
       }
     }
 
@@ -613,7 +901,7 @@
       lastTs = now;
       if (playing) {
         t += dt;
-        if (t >= DURATION) { t = 0; firedCues.clear(); }
+        if (t >= DURATION) { t = 0; lastBeatIdx = -1; firedCues.clear(); }
         scrubber.value = Math.round(t * 1000);
       }
       timeLbl.textContent = `${t.toFixed(1).padStart(4, "0")} / ${DURATION.toFixed(1)}s`;
@@ -622,12 +910,12 @@
     }
 
     btnPlay.addEventListener("click", () => { playing = !playing; btnPlay.textContent = playing ? "Pause" : "Play"; });
-    btnRestart.addEventListener("click", () => { t = 0; firedCues.clear(); playing = true; btnPlay.textContent = "Pause"; });
+    btnRestart.addEventListener("click", () => { t = 0; lastBeatIdx = -1; firedCues.clear(); playing = true; btnPlay.textContent = "Pause"; });
     btnLang.addEventListener("click", () => { lang = lang === "EN" ? "ES" : "EN"; btnLang.textContent = lang === "EN" ? "EN / ES" : "ES / EN"; });
     btnSound.addEventListener("click", () => {
       soundOn = !soundOn;
       btnSound.textContent = soundOn ? "Sound: ON" : "Sound: OFF";
-      if (masterGain) masterGain.gain.value = soundOn ? 1.0 : 0.0;
+      if (masterGain) masterGain.gain.value = soundOn ? 0.9 : 0.0;
     });
     btnAspect.addEventListener("click", () => {
       aspect = aspect === "16:9" ? "9:16" : "16:9";
@@ -635,7 +923,7 @@
       canvas.height = aspect === "16:9" ? 1080 : 1920;
       btnAspect.textContent = aspect;
     });
-    scrubber.addEventListener("input", () => { t = Number(scrubber.value) / 1000; firedCues.clear(); });
+    scrubber.addEventListener("input", () => { t = Number(scrubber.value) / 1000; lastBeatIdx = -1; firedCues.clear(); });
 
     btnExport.addEventListener("click", () => {
       try {
@@ -644,9 +932,7 @@
         const tracks = [...vStream.getVideoTracks()];
         if (audioDest && audioDest.stream) tracks.push(...audioDest.stream.getAudioTracks());
         const combined = new MediaStream(tracks);
-        const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
-          ? "video/webm;codecs=vp9,opus"
-          : "video/webm";
+        const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus") ? "video/webm;codecs=vp9,opus" : "video/webm";
         const rec = new MediaRecorder(combined, { mimeType: mime });
         const chunks = [];
         rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
@@ -656,13 +942,13 @@
           const a = document.createElement("a");
           a.href = url; a.download = `veyra-dots-chapter2-${aspect.replace(":", "x")}-${lang.toLowerCase()}.webm`; a.click();
           btnExport.classList.remove("recording"); btnExport.textContent = "Export 60fps + Audio (.webm)";
-          statusEl.textContent = `Exported (${mime}) with video + audio! Ready for Reddit.`;
+          statusEl.textContent = `Exported (${mime}) with 60fps video + 128 BPM WebAudio! Ready for Reddit.`;
         };
-        t = 0; firedCues.clear(); playing = true; btnPlay.textContent = "Pause";
-        btnExport.classList.add("recording"); btnExport.textContent = "Recording 22.5s...";
-        statusEl.textContent = "Recording 60fps video + WebAudio .webm — keep this tab visible...";
+        t = 0; lastBeatIdx = -1; firedCues.clear(); playing = true; btnPlay.textContent = "Pause";
+        btnExport.classList.add("recording"); btnExport.textContent = "Recording 30s...";
+        statusEl.textContent = "Recording 60fps video + 128 BPM audio (.webm) — keep this tab visible...";
         rec.start();
-        setTimeout(() => { if (rec.state === "recording") rec.stop(); }, DURATION * 1000 + 150);
+        setTimeout(() => { if (rec.state === "recording") rec.stop(); }, DURATION * 1000 + 180);
       } catch (err) {
         statusEl.textContent = "Export error: " + err.message;
       }
