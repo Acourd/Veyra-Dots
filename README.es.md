@@ -4,18 +4,26 @@
 
 Configuraciones de escritorio para Windows 11 — widgets de Rainmeter, iconos, fondos de pantalla y estilos web — organizadas por temática. Sin software pesado ni plugins `.dll` externos de Rainmeter.
 
-
 [Instalación rápida](#instalación-rápida) · [Temáticas](#temáticas) · [Instaladores](releases/) · [Linux / GNOME](Linux/veyra-desktop-widgets/README.md)
 
 ---
 
-## Showcase
+## Tráiler · Veyra-Dots REMIX
+
+https://github.com/user-attachments/assets/8fd3982a-bad1-4840-ad51-f41f1e6546ac
+
+<details>
+<summary>Montajes anteriores y edición interactiva</summary>
 
 https://github.com/user-attachments/assets/16a8c861-c458-4227-ac5a-5ca4d9b1222f
 
 > **Chapter II** · [Ver los MP4 en español e inglés](showcase/v2-cut7/README.md) · [Edición interactiva](showcase/v2-cut8/README.md) · [Primer tráiler](showcase/teaser.html)
 >
 > Para la edición interactiva, abre `showcase/v2-cut8/teaser-v2-cut8.html` en Chromium desde una copia local del repositorio. Conserva la estructura de `showcase/`.
+
+</details>
+
+## Capturas de escritorio
 
 ### Material You (Oscuro y Claro)
 | Ámbar — Oscuro | Ámbar — Claro |

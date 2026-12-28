@@ -4,18 +4,26 @@
 
 Windows 11 desktop setups — Rainmeter widgets, custom icons, wallpapers, and browser styles — grouped by visual theme. No bloatware and no third-party Rainmeter `.dll` plugins.
 
-
 [Quick start](#quick-start) · [Themes](#themes) · [Installers](releases/) · [Linux / GNOME](Linux/veyra-desktop-widgets/README.md)
 
 ---
 
-## Showcase
+## Veyra-Dots REMIX · Trailer
+
+https://github.com/user-attachments/assets/723bba55-a008-4491-95de-7e538743506a
+
+<details>
+<summary>Previous trailers and interactive edition</summary>
 
 https://github.com/user-attachments/assets/689d621e-6450-416e-b4cd-c3631081fab4
 
 > **Chapter II** · [Watch the English and Spanish MP4s](showcase/v2-cut7/README.md) · [Interactive edition](showcase/v2-cut8/README.md) · [First trailer](showcase/teaser.html)
 >
 > For the interactive edition, open `showcase/v2-cut8/teaser-v2-cut8.html` in Chromium from a local checkout. Keep the `showcase/` folder structure intact.
+
+</details>
+
+## Desktop screenshots
 
 ### Material You (Dark & Light)
 | Amber — Dark | Amber — Light |
