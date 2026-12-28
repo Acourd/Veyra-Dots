@@ -1,16 +1,8 @@
-# Desktop Widgets
+# Veyra-Dots Widgets
 
-Desktop widgets for GNOME Shell: clock, calendar, weather, music, photos, battery, and more. Widgets are placed directly on your desktop background, snapped to a grid, and moved around freely in edit mode.
+Bring Material You to GNOME Shell with the Veyra System Hub, a theme switcher and desktop widgets for time, weather, music and more. This extension runs independently of the Windows Rainmeter suites.
 
-A fork of [Widgets](https://github.com/TheRealSourcer/widgets) by TheRealSourcer.
-
-![Desktop Widgets](assets/screenshot-1.png)
-
-![Desktop Widgets](assets/screenshot-2.png)
-
-![Desktop Widgets](assets/screenshot-3.png)
-
-![Desktop Widgets](assets/screenshot-4.png)
+Based on [Desktop Widgets](https://github.com/r3nhick/desktop-widgets) and [Widgets](https://github.com/TheRealSourcer/widgets). See [UPSTREAM.md](UPSTREAM.md) for attribution and changes.
 
 ## ✨ Features
 
@@ -20,65 +12,31 @@ A fork of [Widgets](https://github.com/TheRealSourcer/widgets) by TheRealSourcer
 - **Custom styling** — border radius, border width and color, background color, box shadow, and global opacity
 - **Liquid Glass** — blurred, refracting glass with Clear / Regular / Frosted looks and adaptive contrast that keeps text readable on any wallpaper
 - **Tint** — every widget drawn in one colour on a dark tile, like macOS tinted widgets: the Tahoe icon palette, your accent colour, or any colour you pick
-- **Live updates** — most settings apply immediately without restarting GNOME Shell
-- **Translations** — Ukrainian and Russian support
+- **Translations** — Ukrainian, Russian and Turkish catalogs
 
-## 🚀 Installation
+## Installation
 
-### From source
+GNOME Shell 46–51 is listed in [metadata.json](metadata.json). Install `gnome-extensions` and `glib-compile-schemas` before running the installer. Back up any manual edits inside the installed extension directory. The installer synchronizes that directory with the source when `rsync` is available.
 
-```bash
-# Clone repository
-git clone https://github.com/r3nhick/desktop-widgets.git
-cd desktop-widgets
-
-# Install to extensions directory
-mkdir -p ~/.local/share/gnome-shell/extensions
-cp -r . ~/.local/share/gnome-shell/extensions/desktop-widgets@r3nhick
-```
-
-**Important:** Log out of your session and log back in to load the extension.
-
-Then enable it:
+From the root of your Veyra-Dots checkout, run as your regular user:
 
 ```bash
-gnome-extensions enable desktop-widgets@r3nhick
+bash Linux/veyra-desktop-widgets/install.sh
 ```
 
-Or use the Extensions app (GNOME Extensions or Extension Manager).
+The [installer](install.sh) copies the extension, compiles its settings schema and tries to enable it. If it exits with code 2 after copying, sign out and back in, then run:
+
+```bash
+gnome-extensions enable veyra-dots@materialyzen
+```
 
 ### First steps
 
-1. **Open Extension Settings**
-   - Extensions app → Desktop Widgets → Settings icon
-   - Or: `gnome-extensions prefs desktop-widgets@r3nhick`
+Open **Veyra-Dots Widgets** in GNOME Extensions or run `gnome-extensions prefs veyra-dots@materialyzen`. Add a widget and use edit mode to position it. You can change the edit shortcut in preferences.
 
-2. **Add Your First Widget**
-   - Click "Add Widget" button
-   - Choose a widget type (e.g., "Clock")
-   - Click "Add" — the widget appears on your desktop
+## Available widgets
 
-3. **Position Widgets**
-   - Press `Super+W` to enter Edit Mode
-   - Drag widgets to desired positions
-   - Press `Super+W` again to exit
-   - Or click "Arrange widgets" to auto-snap to grid
-
-4. **Configure Widget**
-   - Find the widget in settings list
-   - Click the settings icon next to it
-   - Adjust settings (apply immediately)
-
-### Updating
-
-```bash
-cd ~/.local/share/gnome-shell/extensions/desktop-widgets@r3nhick
-git pull
-```
-
-Then log out of your session and log back in.
-
-## 📦 Available Widgets (19)
+The [Veyra System Hub](widgets/veyra/widget.js) and [theme switcher](widgets/themeswitcher/widget.js) join the 19 widgets shown below.
 
 <table>
 <tr>
@@ -111,11 +69,7 @@ Then log out of your session and log back in.
 </tr>
 </table>
 
-[📖 See detailed widget descriptions](#-widget-gallery--details)
-
-## 📋 Requirements
-
-- **GNOME Shell** 45+ (tested on 45, 46, 47)
+## Optional dependencies
 - **For Weather widget:** GNOME Weather app installed
 - **For Music widget:** Any MPRIS-compatible media player
 - **For GitHub widget:** Internet connection (caches data for offline use)
@@ -123,7 +77,7 @@ Then log out of your session and log back in.
 ## 📖 Documentation
 
 <details>
-<summary><strong>🎯 Widget Gallery & Details</strong> — Detailed description of all 19 widgets</summary>
+<summary><strong>🎯 Widget gallery</strong> — Details for the 19 widgets pictured above</summary>
 
 ### ⏰ Time & Productivity Widgets
 
@@ -651,97 +605,23 @@ Each widget type has its own settings. Click the settings icon to access them.
 - **CPU Critical Threshold** — When to show red (default: 85%)
 - **Show History Graph** — Display sparkline
 
-### Data Management
+### Widget data
 
-Some widgets store data:
-
-#### App Launcher
-- Pinned apps stored in: `~/.local/share/desktop-widgets@r3nhick/applauncher-{id}.json`
-
-#### Tasks (Todo)
-- Task list stored in: `~/.local/share/desktop-widgets@r3nhick/todo-{id}.json`
-
-#### Notes
-- Note content in: `~/.local/share/desktop-widgets@r3nhick/notes-{id}.json`
-
-#### Screen Time
-- Usage history in: `~/.local/share/desktop-widgets@r3nhick/screentime-{id}.json`
-
-#### GitHub
-- Cached profile data in: `~/.local/share/desktop-widgets@r3nhick/github-{id}.json`
-
-To reset a widget's data, delete its JSON file and restart GNOME Shell.
+Some widgets still use the upstream data directory, `~/.local/share/desktop-widgets@r3nhick/`. Back up custom lists, notes and settings before making changes. Keep shared data if you also use the original extension.
 
 </details>
 
-<details>
-<summary><strong>🔄 Update & Uninstall</strong> — Maintenance guide</summary>
+## Updating and uninstalling
 
-## Updating
+To update, pull the latest changes in your Veyra-Dots checkout and run `bash Linux/veyra-desktop-widgets/install.sh` from the repository root again. Sign out and back in to reload the extension.
 
-To update to a newer version:
-
-```bash
-cd ~/.local/share/gnome-shell/extensions/desktop-widgets@r3nhick
-git pull
-```
-
-Then log out and log back in (or restart GNOME Shell with `Alt+F2` → `r` on X11).
-
-### If Git Pull Fails
-
-If you see "error: Your local changes..." it means files were modified locally.
-
-**Option 1:** Discard local changes and update to latest
-```bash
-git reset --hard origin/main
-git clean -fd
-```
-**Warning:** This deletes any modifications you made to the code.
-
-**Option 2:** Keep your changes and merge
-```bash
-git stash
-git pull
-git stash pop
-```
-Then resolve any conflicts manually.
-
-### Checking Your Version
+To remove this user installation, open GNOME Extensions and uninstall **Veyra-Dots Widgets**, or run:
 
 ```bash
-cd ~/.local/share/gnome-shell/extensions/desktop-widgets@r3nhick
-git log -1 --oneline
+gnome-extensions uninstall veyra-dots@materialyzen
 ```
 
-## Uninstalling
-
-### Remove Extension Only
-
-```bash
-rm -rf ~/.local/share/gnome-shell/extensions/desktop-widgets@r3nhick
-```
-
-Then log out and log back in. Your widget data is preserved.
-
-### Complete Removal (Extension + Data)
-
-Remove extension, all widget data, and settings:
-
-```bash
-# Remove extension
-rm -rf ~/.local/share/gnome-shell/extensions/desktop-widgets@r3nhick
-
-# Remove widget data (pinned apps, tasks, notes, etc.)
-rm -rf ~/.local/share/desktop-widgets@r3nhick
-
-# Reset all settings
-gsettings reset-recursively org.gnome.shell.extensions.desktop-widgets-r3nhick
-```
-
-Then log out and log back in.
-
-</details>
+## Development
 
 <details>
 <summary><strong>🛠️ Development & Contributing</strong> — For developers</summary>
@@ -749,7 +629,7 @@ Then log out and log back in.
 ## Project Structure
 
 ```
-desktop-widgets@r3nhick/
+Linux/veyra-desktop-widgets/
 ├── extension.js              # Main extension, widget controller
 ├── prefs.js                 # Settings UI (GTK4)
 ├── metadata.json            # Extension metadata
@@ -764,7 +644,7 @@ desktop-widgets@r3nhick/
 │   ├── ported.js           # Utility functions
 │   └── gnomeCompat.js      # GNOME version compatibility
 ├── schemas/                 # GSettings schemas
-│   └── org.gnome.shell.extensions.desktop-widgets-r3nhick.gschema.xml
+│   └── org.gnome.shell.extensions.veyra-dots.gschema.xml
 ├── locale/                  # Translations
 │   ├── uk/
 │   │   └── LC_MESSAGES/
@@ -879,14 +759,10 @@ Create `icons/widgets/yourwidget.svg` (64×64px recommended).
 ### 5. Test
 
 ```bash
-# Recompile schemas if you added settings
-glib-compile-schemas schemas/
-
-# Reload extension (X11 only: Alt+F2 → r)
-# Or log out and back in
-
-# Enable widget
-gnome-extensions enable desktop-widgets@r3nhick
+# From Linux/veyra-desktop-widgets, install the edited sources.
+bash install.sh
+# After signing out and back in, check the loaded extension.
+gnome-extensions info veyra-dots@materialyzen
 ```
 
 Open settings and add your new widget!
@@ -975,35 +851,12 @@ await saveJsonToFileAsync(getDataDir(), filename, data);
 const loaded = await loadJsonFromFileAsync(getDataDir(), filename);
 ```
 
-## Building for Release
+## Checking the settings schema
 
-Compile translations and schemas:
-
-```bash
-# Compile schemas
-glib-compile-schemas schemas/
-
-# Update translations
-node tools/extract-strings.mjs
-```
-
-Pack extension:
+From the extension source directory, validate the schema before installing:
 
 ```bash
-gnome-extensions pack \
-  --schema=org.gnome.shell.extensions.desktop-widgets-r3nhick \
-  --extra-source=widgets/ \
-  --extra-source=icons/ \
-  --extra-source=utils/ \
-  --extra-source=prefs/ \
-  --extra-source=layouts/ \
-  --extra-source=locale/ \
-  --extra-source=paths.js \
-  --extra-source=logger.js \
-  --extra-source=workspaceIntegration.js \
-  --extra-source=layoutDoc.js \
-  --extra-source=utils.js \
-  .
+glib-compile-schemas --strict --dry-run schemas/
 ```
 
 ## Contributing
@@ -1011,7 +864,7 @@ gnome-extensions pack \
 We welcome contributions!
 
 ### Bug Reports
-- Use [GitHub Issues](https://github.com/r3nhick/desktop-widgets/issues)
+- Use [Veyra-Dots issues](https://github.com/Acourd/Veyra-Dots/issues)
 - Include GNOME Shell version
 - Attach logs: `journalctl -f -o cat /usr/bin/gnome-shell`
 - Describe steps to reproduce
@@ -1039,35 +892,14 @@ We welcome contributions!
 
 </details>
 
-## 📋 Requirements
+## License
 
-- **GNOME Shell** 45+ (tested on 45, 46, 47)
-- **For Weather widget:** GNOME Weather app installed
-- **For Music widget:** Any MPRIS-compatible media player
-- **For GitHub widget:** Internet connection (caches data for offline use)
+The GNOME extension is distributed under the [GNU General Public License v3.0](LICENSE).
 
-## 🤝 Contributing
-
-Contributions welcome! See [Development & Contributing](#-development--contributing) section above.
-
-- 🐛 Report bugs via [GitHub Issues](https://github.com/r3nhick/desktop-widgets/issues)
-- 💡 Request features
-- 🔧 Submit pull requests
-- 🌍 Add translations
-- 📸 Share your desktop setup
-
-## 📄 License
-
-GNU General Public License v3.0 — see [LICENSE](LICENSE) for details.
-
-## 🙏 Credits
+## Credits
 
 - Original [Widgets extension](https://github.com/TheRealSourcer/widgets) by TheRealSourcer
-- Maintained and extended by [r3nhick](https://github.com/r3nhick)
-- Community contributors
+- [Desktop Widgets](https://github.com/r3nhick/desktop-widgets) by r3nhick and community contributors
+- [Veyra-Dots adaptations](UPSTREAM.md)
 
----
-
-**Made with ❤️ for the GNOME community**
-
-**[⬆ Back to top](#desktop-widgets)**
+[Back to top](#veyra-dots-widgets)

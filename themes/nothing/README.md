@@ -2,18 +2,19 @@
 
 Suite nativa de Rainmeter inspirada en **Nothing OS**, con reloj matricial **5×7**, batería de **50 puntos** y modos **OLED, Chalk y AOD**. Las carátulas, los indicadores y los controles se dibujan con formas vectoriales.
 
-## Widgets incluidos (`NothingZen`, 24 widgets)
+## Widgets incluidos ([NothingZen](rainmeter/Skins/NothingZen/), 39 widgets)
 
 | Categoría | Widgets |
 | :--- | :--- |
 | **Selector (1)** | `NothingSwitcher.ini` ofrece cinco acentos manuales, el acento del fondo, el modo, el idioma, la hora y la escala. |
-| **Relojes (3)** | `NothingDotClock.ini`, `NothingAnalog.ini` y `NothingWorldClock.ini` (Husos y sus líneas de 24 horas). |
-| **Calendario (1)** | `NothingCalendar.ini` muestra el mes completo y permite navegar entre meses. |
-| **Sistema (4)** | `NothingTelemetry.ini` (historial de CPU y RAM), `NothingNetworkPulse.ini` (red), `NothingStorageBar.ini` (espacio libre) y `NothingRecStatus.ini` (arranque y tiempo activo). |
-| **Batería y audio (4)** | `NothingBatteryDots.ini`, `NothingBatteryPill.ini` (Celdas), `NothingAudioCard.ini` (volumen) y `NothingEstereo.ini` (nivel RMS por canal). |
-| **Música y enfoque (3)** | `NothingVinylPlayer.ini` (Pista), `NothingMusicMini.ini` y `NothingFocus.ini` (25 minutos de enfoque o 5 de descanso). |
-| **Búsqueda, accesos y notas (3)** | `NothingSearchBar.ini` abre una consulta, `NothingQuickApps.ini` usa iconos de puntos y `NothingReminders.ini` pagina las notas. |
+| **Relojes (4)** | `NothingDotClock.ini`, `NothingAnalog.ini` y `NothingWorldClock.ini` (Husos y sus líneas de 24 horas). También incluye `NothingFlipClock.ini`. |
+| **Calendario (3)** | `NothingCalendar.ini` muestra el mes completo y permite navegar entre meses. `NothingTodayDial.ini` y `NothingWeekMatrix.ini` muestran el día y la semana. |
+| **Sistema (8)** | `NothingTelemetry.ini` (historial de CPU y RAM), `NothingNetworkPulse.ini` (red), `NothingStorageBar.ini` (espacio libre) y `NothingRecStatus.ini` (arranque y tiempo activo). También incluye `NothingGpuDial.ini`, `NothingRamMatrix.ini`, `NothingPowerDeck.ini` y `NothingUptimeBar.ini`. |
+| **Batería y audio (6)** | `NothingBatteryDots.ini`, `NothingBatteryPill.ini` (Celdas), `NothingAudioCard.ini` (volumen) y `NothingEstereo.ini` (nivel RMS por canal). Se suman `NothingBatteryDial.ini` y `NothingMicStatus.ini`. |
+| **Música y productividad (6)** | `NothingVinylPlayer.ini` (Pista), `NothingMusicMini.ini` y `NothingFocus.ini` (25 minutos de enfoque o 5 de descanso). También incluye `NothingMusicBar.ini`, `NothingCountdownDial.ini` y `NothingQuickTasks.ini`. |
+| **Búsqueda, accesos y notas (5)** | `NothingSearchBar.ini` abre una consulta, `NothingQuickApps.ini` usa iconos de puntos y `NothingReminders.ini` pagina las notas. Se suman `NothingAiPad.ini` y `NothingMemoPad.ini`. |
 | **Señal (5)** | `NothingJornada.ini`, `NothingTrafico.ini`, `NothingMarcas.ini`, `NothingRespira.ini` y `NothingPunto.ini`. |
+| **Tiempo (1)** | `NothingWeatherMatrix.ini` |
 
 Pulsa **AUTO** en el selector para extraer el acento de la imagen de escritorio de Windows. Mientras el selector esté cargado, comprueba el color cada 45 segundos. Los fondos monocromos usan el rojo Nothing. Si Windows no ofrece una imagen legible, se usa el acento del sistema.
 
@@ -43,14 +44,16 @@ Incluye **2 variantes completas de 84 iconos** estilo **Nothing OS** en **PNG (2
 
 ## Wallpapers compatibles (4K)
 
-Puedes combinar la suite con cualquiera de los fondos del repositorio.
+La [colección de Nothing](wallpapers/nothingzen-wallpapers-4k-v2/) incluye 30 fondos 4K para los modos OLED y Chalk. También puedes usar las colecciones de otros temas.
+
 - **[Wallpapers One UI 4K (`36 fondos` — Claro y Oscuro)](../one-ui/wallpapers/veyra-oneui-wallpapers-4k/)**
-- **[Wallpapers Material You 4K (`23 fondos`)](../material-you/wallpapers/)**
+- **[Wallpapers Material You 4K (`72 fondos`)](../material-you/wallpapers/)**
 
 ## Instalación rápida
 
-- **Opción más fácil (1 clic, sin terminal):** descarga y haz doble clic en **[`NothingZen-v2.rmskin`](../../releases/NothingZen-v2.rmskin)**.
-- **Por PowerShell (desde la raíz de `Veyra-Dots`):**
+- Con [Rainmeter 4.5 o posterior](https://www.rainmeter.net/) instalado, descarga [`NothingZen-v2.rmskin`](../../releases/NothingZen-v2.rmskin?raw=true) y abre el paquete con doble clic.
+- **PowerShell** desde la raíz de `Veyra-Dots`
+
 ```powershell
 .\scripts\install-rainmeter.ps1 -Theme nothing
 ```

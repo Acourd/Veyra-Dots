@@ -2,7 +2,7 @@
 
 Suite nativa de Rainmeter sin plugins externos inspirada en **macOS Sonoma / Sequoia**: tarjetas esmeriladas (*frosted glass*) con bordes especulares finos, modos **Oscuro Sequoia / Claro Sonoma**, **6 acentos Apple HIG + Auto Wallpaper**, barra superior flotante, Centro de Control, Apple Notes y Activity Rings.
 
-## Widgets incluidos (`MacOSZen`, 28 widgets)
+## Widgets incluidos ([MacOSZen](rainmeter/Skins/MacOSZen/), 32 widgets)
 
 | Categoría | Widgets |
 | :--- | :--- |
@@ -11,13 +11,15 @@ Suite nativa de Rainmeter sin plugins externos inspirada en **macOS Sonoma / Seq
 | **Menu Bar (1)** | `MacOSMenuBar.ini` — Píldora superior flotante estilo Menu Bar con fecha, hora, CPU, batería y cambio rápido de modo. |
 | **Clock (5)** | `MacOSAnalogClock.ini`, `MacOSWorldClock.ini`, `MacOSSolarClock.ini` (arco solar/lunar orbital), `MacOSStandByClock.ini` (reloj gigante de fichas partidas estilo StandBy) y `MacOSGreetingHero.ini` (cabecera tipográfica estilo pantalla de bloqueo). |
 | **Calendar (2)** | `MacOSCalendarDay.ini` (cuadrado icónico con acento dinámico) y `MacOSCalendarMonth.ini` (mes 6×7 con círculo de acento en hoy). |
-| **Battery (1)** | `MacOSBatteryRing.ini` — Anillo circular verde Apple con rayo de carga y alerta roja bajo 20%. |
+| **Battery (2)** | `MacOSBatteryRing.ini` — Anillo circular verde Apple con rayo de carga y alerta roja bajo 20%. También incluye `MacOSBatteryBar.ini`. |
 | **System (5)** | `MacOSActivityRings.ini` (3 anillos concéntricos Apple Activity), `MacOSiStatHub.ini` (dashboard estilo iStat Menus), `MacOSAboutStorage.ini` (barra segmentada estilo Acerca de este Mac), `MacOSNetSpeed.ini` (velocímetro de red bajada/subida) y `MacOSPowerMenu.ini` (menú Apple de sesión: Ajustes, Bloquear, Suspender, Reiniciar). |
 | **Control Center (1)** | `MacOSControlCenter.ini` — Accesos rápidos a Wi-Fi, Bluetooth, Modo Oscuro/Claro, Silencio y deslizador interactivo de volumen. |
 | **Notes & Reminders (2)** | `MacOSNote.ini` (franja amarilla clásica de Apple Notes editable al hacer clic) y `MacOSReminders.ini` (lista interactiva con botón `+`). |
-| **Music (2)** | `MacOSMusic.ini` (reproductor horizontal estilo Apple Music) y `MacOSMusicMini.ini` (tarjeta cuadrada 2×2). |
+| **Music (3)** | `MacOSMusic.ini` (reproductor horizontal estilo Apple Music) y `MacOSMusicMini.ini` (tarjeta cuadrada 2×2). También incluye `MacOSNowPlayingCard.ini`. |
 | **Search & Dock (3)** | `MacOSSpotlight.ini` (búsqueda flotante `⌘ K`), `MacOSDock.ini` (dock esmerilado con 6 apps HD) y `MacOSAIBar.ini` (5 asistentes de IA HD). |
 | **Productivity (2)** | `MacOSFocus.ini` (Pomodoro circular de 25 min) y `MacOSNotchHub.ini` (cápsula flotante estilo Dynamic Island / NotchNook con música, CPU y batería). |
+| **Audio (1)** | `MacOSAudioPill.ini` |
+| **Tiempo (1)** | `MacOSWeatherCard.ini` |
 
 ## Pack de iconos (`icons/macos-sequoia/`, 84 iconos)
 
@@ -29,12 +31,13 @@ Incluye **84 iconos** estilo **macOS Sequoia Dark Glass** con bisel especular su
 
 Por el momento, los fondos recomendados se comparten desde las colecciones 4K del repositorio (todos se sincronizan en 1 clic con el botón **Auto Wall** de `MacOSSwitcher`):
 - **[Wallpapers One UI 4K (`36 fondos` — Claro y Oscuro)](../one-ui/wallpapers/veyra-oneui-wallpapers-4k/)**
-- **[Wallpapers Material You 4K (`23 fondos`)](../material-you/wallpapers/)**
+- **[Wallpapers Material You 4K (`72 fondos`)](../material-you/wallpapers/)**
 
 ## Instalación rápida
 
-- **Opción más fácil (1 clic, sin terminal):** descarga y haz doble clic en **[`MacOSZen-v2.rmskin`](../../releases/MacOSZen-v2.rmskin)**.
-- **Por PowerShell (desde la raíz de `Veyra-Dots`):**
+- Con [Rainmeter 4.5 o posterior](https://www.rainmeter.net/) instalado, descarga [`MacOSZen-v2.rmskin`](../../releases/MacOSZen-v2.rmskin?raw=true) y abre el paquete con doble clic.
+- **PowerShell** desde la raíz de `Veyra-Dots`
+
 ```powershell
 .\scripts\install-rainmeter.ps1 -Theme macos
 ```

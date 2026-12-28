@@ -1,6 +1,6 @@
 # Veyra-Dots · Chapter II
 
-[Reproductor por escenas](index.html) · [Hoja de planos](cache/Chapter-II-ES-16x9-review.jpg)
+[Reproductor por escenas](index.html) · [Portada](cover-ES-16x9.jpg)
 
 | Edición | 1920 × 1080 | 1080 × 1920 |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ Los másteres duran 34 segundos y tienen 2.040 fotogramas a 60 fps, H.264 y audi
 
 ## Procedencia
 
-El mosaico usa los ocho directorios de 84 PNG del proyecto. Los 220 widgets corresponden a las cinco suites base, sin sumar variantes V2. La galería combina capturas existentes de Material You y macOS con composiciones de Glass, Nothing y One UI. Estas últimas se reconstruyeron con fondos, iconos y formas del proyecto. Las lecturas y variaciones animadas son ilustrativas. Los diseños V2 pertenecen a la copia local de desarrollo. El vídeo no afirma que estén en el instalador publicado.
+El mosaico usa los ocho directorios de 84 PNG del proyecto. Los 220 widgets corresponden a las cinco suites base, sin sumar variantes V2. La galería combina capturas existentes de Material You y macOS con composiciones de Glass, Nothing y One UI. Estas últimas se reconstruyeron con fondos, iconos y formas del proyecto. Las lecturas y variaciones animadas son ilustrativas. Los diseños V2 pertenecen a las variantes de desarrollo del repositorio. El vídeo no afirma que estén en el instalador publicado.
 
 Se usan los datos de [v2-improved](../v2-improved/build-assets.js), incluidas las versiones anteriores disponibles en ese conjunto, y su [intérprete de widgets](../v2-improved/widget-render.js). Conservar assets.generated.js en esa carpeta. La partitura estéreo de 120 BPM se sintetiza en score.cjs. Los prismas se calculan en chapter.frag con OpenGL.
 

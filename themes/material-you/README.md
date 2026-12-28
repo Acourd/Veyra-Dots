@@ -4,12 +4,12 @@ Personalización minimalista para Windows 11 y navegador basada en **Material De
 
 ## Contenido
 
-- `rainmeter/Skins/MaterialYZen/` — **44 widgets** con selector rápido en pantalla (`ThemeSwitcher.ini`):
+- [`rainmeter/Skins/MaterialYZen/`](rainmeter/Skins/MaterialYZen/) — **48 widgets** con selector rápido en pantalla (`ThemeSwitcher.ini`):
   - **Modo Oscuro / Claro** y **ES / EN** en un clic.
   - **6 paletas manuales** (Gris, Azul, Rojo, Rosa, Amarillo, Verde) + **modo Auto** que extrae el color real de tu wallpaper (con detección monocromática para fondos grises/negros/blancos).
-  - **Categorías:** `ThemeSwitcher`, `Clock` (14, incluye `ClockSunArc` y `ExpressiveBento`), `Calendar` (3), `Battery` (3), `Audio` (3), `System` (2, incluye `NetworkPulse`), `Search` (3 con iconos oficiales HD), `Music` (4), `Notes` (1), `Productivity` (4), `QuickSettings` (1), `MeterialYouLab` (2) y la nueva subsección **`ProHub` (3)** (`BluetoothHub`, `AIUsageHub`, `StorageVault`).
+  - **Categorías.** Relojes (14), música (4), productividad (4), sistema (4), audio (3), batería (3), calendario (3), búsqueda (3), ProHub (3), notas (2), laboratorio (2), ajustes rápidos (1), tiempo (1) y selector de tema (1).
 - `stylus/material-you-web-v4-dark-light/` — Suites **Modo Dark** y **Modo Claro** (**v4.2.1**) con 7 paletas sincronizadas para Google, YouTube, Reddit, GitHub, WhatsApp Web, Linear, Wikipedia, X, Twitch y toda la suite de IA (ChatGPT, Gemini, Claude, Grok, Perplexity, DeepSeek, AI Studio y NotebookLM).
-- [`wallpapers/`](wallpapers/) — **23 fondos de pantalla 4K** Material You.
+- [`wallpapers/`](wallpapers/) — **72 fondos 4K** repartidos entre [Material You Flat](wallpapers/material-you-wallpapers-flat-4k/) y [AuraYou](wallpapers/aurayou-material-you-wallpapers-4k/), con 36 en cada colección.
 - [`icons/m3-pastel/`](icons/m3-pastel/) — **84 iconos Pastel Tonal** (PNG 256×256 + ICO multirresolución) para navegadores, juegos, productividad, música, IA y utilidades del día a día, listos para escritorio, barra de tareas y el dock **[Muelle](https://github.com/crafter-station/Muelle)**.
 
 ## Extensión recomendada para el navegador
@@ -19,12 +19,13 @@ Personalización minimalista para Windows 11 y navegador basada en **Material De
 ## Instalación rápida
 
 ### 1. Rainmeter (doble clic `.rmskin` o PowerShell)
-- **Opción más fácil (1 clic, sin terminal):** descarga y haz doble clic en **[`MaterialYZen-v2.rmskin`](../../releases/MaterialYZen-v2.rmskin)**.
-- **Por PowerShell (desde la raíz de `Veyra-Dots`):**
+- Con [Rainmeter 4.5 o posterior](https://www.rainmeter.net/) instalado, descarga [`MaterialYZen-v2.rmskin`](../../releases/MaterialYZen-v2.rmskin?raw=true) y abre el paquete con doble clic.
+- **PowerShell** desde la raíz de `Veyra-Dots`
+
 ```powershell
 .\scripts\install-rainmeter.ps1 -Theme material-you
 ```
-- **Wallpapers 4K:** explora y descarga los 23 fondos en **[`wallpapers/`](wallpapers/)**.
+- **Wallpapers 4K:** explora y descarga los 72 fondos en **[`wallpapers/`](wallpapers/)**.
 
 ### 2. Stylus
 1. Instala la extensión **Stylus** en tu navegador.

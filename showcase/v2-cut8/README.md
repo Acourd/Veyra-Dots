@@ -27,11 +27,11 @@ Tráiler promocional **interactivo a 60 fps** (28 segundos, **7 actos** sin rell
 ## Procedencia
 
 - **Íconos (Acto 2):** PNG reales 256×256 cargados desde [`../v2-improved/assets.generated.js`](../v2-improved/assets.generated.js) (8 paquetes × 84 apps).
-- **Widgets (Actos 3–5):** especificaciones reales parseadas de archivos `.ini` de Rainmeter dibujadas por [`../v2-improved/widget-render.js`](../v2-improved/widget-render.js). Las lecturas (`86%`, `59%`, `22°`) son ilustrativas y los diseños V2 pertenecen a la copia local de desarrollo; no se presentan como capturas de escritorio.
+- **Widgets (Actos 3–5):** especificaciones reales parseadas de archivos `.ini` de Rainmeter dibujadas por [`../v2-improved/widget-render.js`](../v2-improved/widget-render.js). Las lecturas (`86%`, `59%`, `22°`) son ilustrativas y los diseños V2 pertenecen a las variantes de desarrollo del repositorio; no se presentan como capturas de escritorio.
 
 ## Diferencias frente a `v2-cut7` (Codex)
 
-- Recorta la duración de `34 s` (8 actos) a **`24 s` (6 actos)** eliminando el catálogo duplicado de Glass y la diapositiva saturada de 5 escritorios.
+- Pasa de 34 segundos y 8 actos a 28 segundos y 7 actos. La comparación de Glass ocupa un solo plano y la galería muestra dos escritorios.
 - Unifica el contraste `Glass V1 → V2` en un solo plano limpio y corrige la lectura inconsistente (`14%` junto a `86%`).
 - Cambia la portada repetida de prismas sobre bokeh espacial por un **prisma 3D isométrico + cápsulas de cristal ahumado** con identidad propia.
 - **100 % ejecutable y exportable en navegador** sin OpenGL ni FFmpeg offline.
