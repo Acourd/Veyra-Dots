@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Veyra-Dots · Chapter II</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b11;color:#f9f9fd;font:600 15px "Segoe UI",system-ui,sans-serif;min-height:100dvh}
+main{width:min(94%,1472px);margin:auto;padding:clamp(16px,3vh,38px) 0}
+header,nav,section,footer,h1,aside{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+header,footer{justify-content:space-between}
+h1{font-size:clamp(22px,3vw,32px);letter-spacing:-.046em;margin:0}
+h1 small{font:14px Consolas,monospace;letter-spacing:.1em;color:#a6caed;border-left:1px solid #3b4655;padding-left:17px;margin-left:7px}
+button,a{background:none;color:#c3cdda;font:inherit;text-decoration:none;border:0;cursor:pointer;padding:10px 15px;border-radius:8px;line-height:1.5}
+button:focus-visible,a:focus-visible{outline:3px solid #ffad76;outline-offset:3px}
+button:hover,a:hover{background:#273243;color:white}
+nav{gap:8px}section{gap:1px;background:#151b26;border:1px solid #273142;padding:3px;border-radius:10px}section button{min-width:54px;padding:7px 12px}
+[aria-pressed=true]{background:#daebfc;color:#132334}
+a{background:#ffe2ce;color:#191921;padding:11px 19px}
+figure{display:grid;place-items:center;background:radial-gradient(ellipse,#152139,#080b11 74%);margin:22px auto 10px}
+video{display:block;width:auto;height:auto;max-width:100%;max-height:69dvh;aspect-ratio:16/9;background:#05080b;border-radius:13px;box-shadow:0 0 0 1px #ffffff14}
+video.tall{aspect-ratio:9/16}
+aside{justify-content:center;gap:5px;margin:12px 0}
+aside span{color:#8ea7c6;font:13px Consolas,monospace;margin-right:7px}
+aside button{border-bottom:2px solid transparent;border-radius:0;padding:11px 14px;font-size:14px}
+aside button[aria-current=true]{border-color:#ff9560;color:white}aside button[aria-current=true] span{color:#ffb68c}
+footer{font-weight:400;font-size:14px;color:#aab8ca;border-top:1px solid #252c37;padding-top:14px}
+footer b{font:14px Consolas,monospace;letter-spacing:.04em}
+@media(max-width:870px){header,footer,nav{justify-content:center;text-align:center}h1{justify-content:center;width:100%}video{max-height:57dvh}button,a,aside button{font-size:13px;padding:8px}section button{padding:6px 8px;min-width:38px}nav,aside{gap:5px}}
+</style>
+<main>
+<header>
+<h1><svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="#bfe3ff"><circle cx="5" cy="5" r="4"/><circle cx="27" cy="5" r="4"/><circle cx="5" cy="16" r="4"/><circle cx="27" cy="16" r="4"/><circle cx="16" cy="27" r="4" fill="#ff9866"/></svg>Veyra-Dots <small>CHAPTER II</small></h1>
+<nav aria-label="Edición">
+<section role="group" aria-label="Idioma"><button data-lang="ES">ES</button><button data-lang="EN">EN</button></section>
+<section role="group" aria-label="Formato"><button data-ratio="16x9">16∶9</button><button data-ratio="9x16">9∶16</button></section>
+<a download>MP4 ↓</a>
+</nav>
+</header>
+<figure><video aria-label="Veyra-Dots, Chapter II" controls playsinline preload="metadata"></video></figure>
+<aside aria-label="Escenas"></aside>
+<footer><span role="status"></span><b>00:34 &nbsp; / &nbsp; 1080p &nbsp; / &nbsp; 60 fps</b></footer>
+</main>
+<script>
+const v=document.querySelector('video'),a=document.querySelector('a'),statusLine=document.querySelector('footer span'),params=new URLSearchParams(location.search)
+const S={lang:params.get('lang')==='en'?'EN':'ES',ratio:params.get('aspect')==='9x16'?'9x16':'16x9'}
+const buttons=[...document.querySelectorAll('section button')],bar=document.querySelector('aside')
+const cuts=[0,4,9.5,13.5,18,22.5,26.5,29.5]
+let current=Math.max(0,Math.min(33.95,Number(params.get('t'))||0)),playing=false
+function update(){
+ const id=cuts.filter(t=>t<=v.currentTime).length-1
+ Array.from(bar.children).forEach((b,i)=>b.setAttribute('aria-current',String(i===id)))
+}
+function load(){
+ if(v.readyState){playing=!v.paused;current=v.ended?0:v.currentTime}
+ const es=S.lang==='ES',portrait=S.ratio==='9x16'
+ const scene=['Intro',es?'Iconos':'Icons','Glass V2',es?'Acabados':'Finishes','Nothing','One UI',es?'Escritorios':'Desktops',es?'Cierre':'Finale']
+ document.documentElement.lang=S.lang.toLowerCase()
+ v.pause();v.classList.toggle('tall',portrait);bar.replaceChildren()
+ cuts.forEach((t,i)=>{
+  const b=document.createElement('button'),stamp=document.createElement('span')
+  stamp.textContent=String(t).padStart(2,'0');b.append(stamp,scene[i])
+  b.onclick=()=>{current=t;v.currentTime=t;v.play().catch(()=>{})};bar.append(b)
+ })
+ buttons.forEach(b=>{const key=Object.keys(b.dataset)[0];b.setAttribute('aria-pressed',String(S[key]===b.dataset[key]))})
+ statusLine.textContent=es?'Widgets recreados desde los archivos de Rainmeter con datos de ejemplo.':'Widgets rendered from Rainmeter files with sample data.'
+ v.onloadedmetadata=()=>{if(current>0)v.currentTime=current;if(playing)v.play().catch(()=>{});update()}
+ v.onerror=()=>{statusLine.textContent=es?'Descarga el MP4 o abre el servidor local indicado en README.md.':'Download the MP4 or use the local server in README.md.'}
+ v.poster=current===0?'cover-'+S.lang+'-'+S.ratio+'.jpg':''
+ a.href='Chapter-II-'+S.lang+'-'+S.ratio+'.mp4';v.src=a.href
+}
+buttons.forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-pressed')==='true')return;Object.assign(S,b.dataset);load()})
+v.ontimeupdate=update;load()
+</script>
+</html>

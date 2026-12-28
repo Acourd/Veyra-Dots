@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veyra-Dots — Chapter II · Launch Trailer (Cut 3 · 30s · 60fps)</title>
+  <!--
+    Separate promotional trailer iteration (cut 3).
+    Leaves showcase/teaser-v2.html and showcase/v2-improved/ completely untouched.
+    Uses real project assets from ../v2-improved/assets.generated.js and ../v2-improved/widget-render.js:
+      - Icons: real 256×256 PNGs from themes/<suite>/icons/<pack>/png/
+      - Widgets: source-rendered directly from the repo's Rainmeter .ini files (NOT desktop screenshots).
+    Every widget scene explicitly marks its origin; drag & drop real desktop captures to replace them.
+  -->
+  <style>
+    :root { --bg:#050609; --panel:rgba(12,15,22,.94); --border:rgba(255,255,255,.15); --text:#f8fafc; --muted:#9fb0c7; --accent:#3e82ff; --red:#d71921; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px; gap:10px; }
+    .stage-wrap { position:relative; max-width:min(94vw,1280px); border-radius:20px; overflow:hidden; border:1px solid var(--border); box-shadow:0 30px 90px rgba(0,0,0,.88); background:#040508; }
+    .stage-wrap.dragover { border-color:#38bdf8; box-shadow:0 0 0 3px rgba(56,189,248,.45); }
+    canvas { display:block; width:100%; height:auto; max-height:72vh; object-fit:contain; margin:0 auto; }
+    .controls,.upload-bar { width:min(94vw,1180px); background:var(--panel); border:1px solid var(--border); border-radius:999px; padding:8px 14px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .upload-bar { border-radius:16px; justify-content:space-between; font-size:12px; color:var(--muted); }
+    .upload-slots { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    button,.file-btn { appearance:none; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.08); color:var(--text); font:700 12px/1 "Segoe UI Variable Text","Segoe UI",sans-serif; padding:9px 14px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+    button:hover,.file-btn:hover { background:rgba(255,255,255,.16); }
+    button:focus-visible,.file-btn:focus-within { outline:2px solid #38bdf8; outline-offset:2px; }
+    button.primary { background:var(--accent); border-color:transparent; color:#fff; }
+    button.recording { background:var(--red); }
+    .file-btn.loaded { border-color:#4ade80; color:#86efac; }
+    .file-btn input { position:absolute; opacity:0; width:1px; height:1px; }
+    .scrubber-wrap { flex:1 1 200px; display:flex; align-items:center; gap:10px; }
+    input[type=range] { flex:1; accent-color:var(--accent); cursor:pointer; }
+    .time-lbl { font-variant-numeric:tabular-nums; font-size:12px; color:var(--muted); min-width:88px; text-align:right; }
+    .meter { width:56px; height:8px; border-radius:99px; background:rgba(255,255,255,.12); overflow:hidden; flex-shrink:0; }
+    .meter > i { display:block; height:100%; width:0%; background:linear-gradient(90deg,#38bdf8,#3e82ff,#d71921); transition:width .06s linear; }
+    .status { font-size:12px; color:#cbd5e1; min-height:16px; text-align:center; max-width:min(94vw,1180px); }
+    .chapter-bar { width:min(94vw,1180px); display:flex; gap:6px; justify-content:center; flex-wrap:wrap; }
+    .chap { padding:6px 10px; font:700 11px/1 "Cascadia Mono",Consolas,monospace; border-radius:8px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); color:#cbd5e1; cursor:pointer; }
+    .chap.active { background:rgba(62,130,255,.28); border-color:#60a5fa; color:#fff; }
+  </style>
+</head>
+<body>
+  <main style="display:flex;flex-direction:column;align-items:center;gap:9px;width:100%">
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="stage" width="1920" height="1080" role="img" aria-label="Veyra-Dots Chapter II promotional launch trailer (cut 3)"></canvas>
+    </div>
+
+    <div class="controls" role="toolbar" aria-label="Playback and export controls">
+      <button id="btnPlay" type="button">Pause</button>
+      <button id="btnRestart" type="button">Restart</button>
+      <button id="btnAspect" type="button">16:9</button>
+      <button id="btnLang" type="button">EN / ES</button>
+      <button id="btnSound" type="button">Sound: ON</button>
+      <div class="meter" title="Live audio level"><i id="audioMeter"></i></div>
+      <div class="scrubber-wrap">
+        <input id="scrubber" type="range" min="0" max="30000" value="0" step="16" aria-label="Timeline scrubber" />
+        <span id="timeLbl" class="time-lbl">00.0 / 30.0s</span>
+      </div>
+      <button id="btnExport" type="button" class="primary">Export 60fps + Audio (.webm)</button>
+    </div>
+
+    <div class="chapter-bar" id="chapterBar" aria-label="Jump to act"></div>
+
+    <div class="upload-bar">
+      <span><strong>Optional real desktop captures</strong> (drag &amp; drop or pick) replace source-rendered widget scenes</span>
+      <div class="upload-slots">
+        <label class="file-btn">+ Glass<input type="file" accept="image/*" data-slot="glass" /></label>
+        <label class="file-btn">+ Nothing<input type="file" accept="image/*" data-slot="nothing" /></label>
+        <label class="file-btn">+ One UI<input type="file" accept="image/*" data-slot="oneui" /></label>
+      </div>
+    </div>
+    <div id="status" class="status" role="status">Click anywhere once to unlock 128 BPM audio. Widgets are rendered from .ini source; icons are real 256px PNGs.</div>
+  </main>
+
+  <script src="../teaser-assets.js"></script>
+  <script src="../teaser-v2-assets.js"></script>
+  <script src="../v2-improved/assets.generated.js"></script>
+  <script src="../v2-improved/widget-render.js"></script>
+  <script src="trailer.js"></script>
+</body>
+</html>

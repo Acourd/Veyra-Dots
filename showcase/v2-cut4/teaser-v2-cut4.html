@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veyra-Dots — Chapter II · Director's Cut (v2-cut4 · 30s · 60fps)</title>
+  <!--
+    Director's Cut (v2-cut4) — storyboard compiled & audited by Axkern core/motion/motion_director.js
+    (score 100/100, SMPTE safe zones, WCAG 2.3.1, explicit provenance).
+    Originals (teaser-v2.html, v2-improved/, v2-cut3/) remain untouched.
+  -->
+  <style>
+    :root { --bg:#030407; --panel:rgba(10,13,20,.94); --border:rgba(255,255,255,.14); --text:#f8fafc; --muted:#94a3b8; --accent:#3e82ff; --red:#d71921; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:radial-gradient(circle at 50% 25%, #0c1222 0%, #030407 70%); color:var(--text); font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px; gap:9px; }
+    .stage-wrap { position:relative; max-width:min(95vw,1280px); border-radius:22px; overflow:hidden; border:1px solid rgba(255,255,255,.16); box-shadow:0 36px 110px rgba(0,0,0,.92), 0 0 0 1px rgba(56,189,248,.08); background:#020306; }
+    .stage-wrap.dragover { border-color:#38bdf8; box-shadow:0 0 0 3px rgba(56,189,248,.5), 0 36px 110px rgba(0,0,0,.92); }
+    canvas#stage { display:block; width:100%; height:auto; max-height:73vh; object-fit:contain; margin:0 auto; }
+    .controls,.upload-bar { width:min(95vw,1200px); background:var(--panel); backdrop-filter:blur(16px); border:1px solid var(--border); border-radius:999px; padding:8px 14px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .upload-bar { border-radius:16px; justify-content:space-between; font-size:12px; color:var(--muted); }
+    .upload-slots { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    button,.file-btn { appearance:none; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.07); color:var(--text); font:700 12px/1 "Segoe UI Variable Text","Segoe UI",sans-serif; padding:9px 14px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:background .14s ease, transform .12s ease; }
+    button:hover,.file-btn:hover { background:rgba(255,255,255,.15); transform:translateY(-1px); }
+    button:focus-visible,.file-btn:focus-within { outline:2px solid #38bdf8; outline-offset:2px; }
+    button.primary { background:linear-gradient(135deg,#3e82ff,#2563eb); border-color:transparent; color:#fff; }
+    button.recording { background:var(--red); }
+    .file-btn.loaded { border-color:#4ade80; color:#86efac; }
+    .file-btn input { position:absolute; opacity:0; width:1px; height:1px; }
+    .scrubber-wrap { flex:1 1 190px; display:flex; align-items:center; gap:10px; }
+    input[type=range] { flex:1; accent-color:var(--accent); cursor:pointer; }
+    .time-lbl { font-variant-numeric:tabular-nums; font-size:12px; color:var(--muted); min-width:86px; text-align:right; }
+    canvas#viz { width:64px; height:18px; border-radius:4px; background:rgba(255,255,255,.05); flex-shrink:0; }
+    .chapter-bar { width:min(95vw,1200px); display:flex; gap:6px; justify-content:center; flex-wrap:wrap; }
+    .chap { padding:6px 10px; font:700 10.5px/1 "Cascadia Mono",Consolas,monospace; border-radius:8px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); color:#cbd5e1; cursor:pointer; }
+    .chap.active { background:rgba(62,130,255,.28); border-color:#60a5fa; color:#fff; }
+    .badge { font:700 10.5px/1 "Cascadia Mono",Consolas,monospace; padding:4px 8px; border-radius:6px; background:rgba(56,189,248,.14); border:1px solid rgba(56,189,248,.35); color:#7dd3fc; }
+    .status { font-size:12px; color:#cbd5e1; min-height:16px; text-align:center; max-width:min(95vw,1200px); }
+  </style>
+</head>
+<body>
+  <main style="display:flex;flex-direction:column;align-items:center;gap:9px;width:100%">
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="stage" width="1920" height="1080" role="img" aria-label="Veyra-Dots Chapter II Director's Cut launch trailer"></canvas>
+    </div>
+
+    <div class="controls" role="toolbar" aria-label="Playback and export controls">
+      <button id="btnPlay" type="button">Pause</button>
+      <button id="btnRestart" type="button">Restart</button>
+      <button id="btnAspect" type="button">16:9</button>
+      <button id="btnLang" type="button">EN / ES</button>
+      <button id="btnSound" type="button">Sound: ON</button>
+      <canvas id="viz" width="64" height="18" aria-label="Audio spectrum"></canvas>
+      <div class="scrubber-wrap">
+        <input id="scrubber" type="range" min="0" max="30000" value="0" step="16" aria-label="Timeline scrubber" />
+        <span id="timeLbl" class="time-lbl">00.0 / 30.0s</span>
+      </div>
+      <button id="btnExport" type="button" class="primary">Export 60fps + Audio (.webm)</button>
+    </div>
+
+    <div class="chapter-bar" id="chapterBar" aria-label="Jump to act"></div>
+
+    <div class="upload-bar">
+      <span><span class="badge" id="auditBadge">AXKERN 100/100</span> <strong>Optional real desktop captures</strong> (drag &amp; drop) replace source-rendered widgets</span>
+      <div class="upload-slots">
+        <label class="file-btn">+ Glass<input type="file" accept="image/*" data-slot="glass" /></label>
+        <label class="file-btn">+ Nothing<input type="file" accept="image/*" data-slot="nothing" /></label>
+        <label class="file-btn">+ One UI<input type="file" accept="image/*" data-slot="oneui" /></label>
+      </div>
+    </div>
+    <div id="status" class="status" role="status">Click anywhere once to unlock 128 BPM audio. Plan compiled &amp; audited by Axkern motion_director.js.</div>
+  </main>
+
+  <script src="../teaser-assets.js"></script>
+  <script src="../teaser-v2-assets.js"></script>
+  <script src="../v2-improved/assets.generated.js"></script>
+  <script src="../v2-improved/widget-render.js"></script>
+  <script src="plan.generated.js"></script>
+  <script src="trailer.js"></script>
+</body>
+</html>

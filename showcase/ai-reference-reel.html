@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veyra-Dots — AI Reference Studio Reel (16:9 · 84 Native Icons · Adaptive Widgets · 60fps)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1110;
+      --panel: #171a18;
+      --panel-border: rgba(255, 255, 255, 0.09);
+      --text: #f3f1ec;
+      --muted: #9fa69d;
+      --accent: #a8c7a3;
+      --accent-ink: #112114;
+      --danger: #e56b6f;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .app {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(168, 199, 163, 0.7);
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    button {
+      appearance: none;
+      border: 1px solid var(--panel-border);
+      background: #222724;
+      color: var(--text);
+      font: 600 12px/1 "Plus Jakarta Sans", "Segoe UI", sans-serif;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+    button:hover { background: #2c332e; border-color: rgba(255, 255, 255, 0.2); }
+    button:active { transform: scale(0.98); }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: transparent;
+    }
+    button.primary:hover { background: #b9d7b4; }
+    button.recording {
+      background: var(--danger);
+      color: #fff;
+      border-color: transparent;
+    }
+    button.active-pill {
+      background: rgba(168, 199, 163, 0.18);
+      border-color: var(--accent);
+      color: #e4f2e1;
+    }
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #141614;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    canvas#stage {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .drop-hint {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 17, 16, 0.78);
+      border: 2px dashed var(--accent);
+      border-radius: 16px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #e4f2e1;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .stage-wrap.dragover .drop-hint { display: flex; }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+    }
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    input[type="range"]#scrubber {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 6px;
+      cursor: pointer;
+    }
+    .timecode {
+      font-family: "Space Mono", ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 106px;
+      text-align: right;
+    }
+    .scene-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .scene-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .status-line {
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <div class="brand-title">Veyra-Dots — AI Reference Studio Reel (16:9 · 1920×1080)</div>
+          <div class="brand-sub">84 iconos nativos 256×256 · 5 suites · Widgets adaptativos · Captura PNG y exportación WebM</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btnPlay" class="primary" type="button">Pause</button>
+        <button id="btnRestart" type="button">Restart</button>
+        <button id="btnTheme" type="button">Studio: Pastel Light</button>
+        <button id="btnAudio" type="button">Audio: Off</button>
+        <button id="btnSnap" type="button">PNG 1080p</button>
+        <button id="btnRecScene" type="button">Export Scene .webm</button>
+        <button id="btnRecFull" class="primary" type="button">Export Full 32s .webm</button>
+      </div>
+    </header>
+
+    <section class="stage-wrap" id="stageWrap" aria-label="16:9 Motion Graphics Canvas">
+      <canvas id="stage" width="1920" height="1080"></canvas>
+      <div class="drop-hint">Suelta capturas PNG/JPG para inyectarlas en Scene 5 (Real Suites)</div>
+    </section>
+
+    <section class="controls" aria-label="Timeline and Scene Controls">
+      <div class="scrubber-row">
+        <input id="scrubber" type="range" min="0" max="32" step="0.01" value="0" aria-label="Timeline scrubber" />
+        <span class="timecode" id="timecode">00.00 / 32.00s</span>
+      </div>
+      <div class="scene-row">
+        <div class="scene-pills" id="scenePills">
+          <button type="button" data-scene="0" class="active-pill">S1 · Studio Intro</button>
+          <button type="button" data-scene="1">S2 · Adaptive Widgets</button>
+          <button type="button" data-scene="2">S3 · All 84 Icons</button>
+          <button type="button" data-scene="3">S4 · 5-Style Morph</button>
+          <button type="button" data-scene="4">S5 · Real Suites</button>
+          <button type="button" data-scene="5">S6 · End Plate</button>
+        </div>
+        <div class="status-line" id="statusLine">Cargando assets nativos 256×256...</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="ai-reference-assets.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const W = 1920;
+      const H = 1080;
+      const DURATION = 32.0;
+
+      const SCENES = [
+        { id: 0, name: 'Studio Intro',      start: 0.0,  end: 4.5  },
+        { id: 1, name: 'Adaptive Widgets',  start: 4.5,  end: 10.5 },
+        { id: 2, name: 'All 84 Icons',      start: 10.5, end: 17.0 },
+        { id: 3, name: '5-Style Morph',     start: 17.0, end: 22.5 },
+        { id: 4, name: 'Real Suites',       start: 22.5, end: 28.5 },
+        { id: 5, name: 'End Plate',         start: 28.5, end: 32.0 }
+      ];
+
+      const SUITES = [
+        {
+          key: 'material',
+          label: 'MATERIAL YOU',
+          sub: 'Adaptive Pastel · 84 Icons · 48 Widgets',
+          accent: '#4F6F52',
+          accentSoft: '#DCEAD7',
+          bgLight: '#F4F1EA',
+          bgDark: '#131713',
+          font: '700 54px "Outfit", "Plus Jakarta Sans", sans-serif'
+        },
+        {
+          key: 'oneui',
+          label: 'ONE UI 7',
+          sub: 'OLED Pure & Vibrant · 84 Icons · 63 Widgets',
+          accent: '#1E74FD',
+          accentSoft: '#D7E6FF',
+          bgLight: '#EEF3FA',
+          bgDark: '#0D131F',
+          font: '800 54px "Plus Jakarta Sans", "Segoe UI", sans-serif'
+        },
+        {
+          key: 'macos',
+          label: 'MACOS SEQUOIA',
+          sub: 'Precision Squircle · 84 Icons · 32 Widgets',
+          accent: '#5E6AD2',
+          accentSoft: '#E2E4FA',
+          bgLight: '#F2F2F7',
+          bgDark: '#14151C',
+          font: '600 54px "Plus Jakarta Sans", "Segoe UI", sans-serif'
+        },
+        {
+          key: 'nothing',
+          label: 'NOTHING OS',
+          sub: 'Dot-Matrix Industrial · 84 Icons · 39 Widgets',
+          accent: '#D71921',
+          accentSoft: '#F6E2E3',
+          bgLight: '#F2F2EF',
+          bgDark: '#0C0C0C',
+          font: '700 50px "Space Mono", ui-monospace, monospace'
+        },
+        {
+          key: 'glass',
+          label: 'LIQUID PRISM',
+          sub: 'Spatial Frosted Glass · 84 Icons · 38 Widgets',
+          accent: '#38BDF8',
+          accentSoft: '#DAF2FE',
+          bgLight: '#EDF5FA',
+          bgDark: '#0C141C',
+          font: '300 56px "Outfit", "Segoe UI", sans-serif'
+        }
+      ];
+
+      const MORPH_APPS = ['chrome', 'spotify', 'discord', 'vscode', 'chatgpt', 'figma', 'steam', 'github'];
+      const HERO_ZOOM_APPS = ['chrome', 'spotify', 'discord', 'chatgpt', 'figma', 'vscode'];
+
+      const canvas = document.getElementById('stage');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const scrubber = document.getElementById('scrubber');
+      const timecodeEl = document.getElementById('timecode');
+      const statusEl = document.getElementById('statusLine');
+      const btnPlay = document.getElementById('btnPlay');
+      const btnRestart = document.getElementById('btnRestart');
+      const btnTheme = document.getElementById('btnTheme');
+      const btnAudio = document.getElementById('btnAudio');
+      const btnSnap = document.getElementById('btnSnap');
+      const btnRecScene = document.getElementById('btnRecScene');
+      const btnRecFull = document.getElementById('btnRecFull');
+      const stageWrap = document.getElementById('stageWrap');
+      const sceneButtons = Array.from(document.querySelectorAll('#scenePills button'));
+
+      // State
+      let playing = true;
+      let darkStudio = false;
+      let audioEnabled = false;
+      let t = 0;
+      let lastTs = performance.now();
+      let recorder = null;
+      let recChunks = [];
+      let recStopAt = null;
+      let recLabel = '';
+      let lastCueIndex = -1;
+
+      // Loaded Image Stores
+      const m3Images = {};     // name -> HTMLImageElement
+      let m3Names = [];
+      const heroImages = { material: {}, oneui: {}, macos: {}, nothing: {}, glass: {} };
+      const captureImages = {}; // key -> HTMLImageElement
+      let customCaptures = [];
+      let totalToLoad = 0;
+      let totalLoaded = 0;
+
+      // WebAudio gentle studio engine (optional, muted by default for clean AI video export)
+      let audioCtx = null;
+      let audioDest = null;
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+          audioDest = audioCtx.createMediaStreamDestination();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playStudioChime(freq, dur = 0.28, gainPeak = 0.08, type = 'sine') {
+        if (!audioEnabled) return;
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.015, now + dur);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(gainPeak, now + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g);
+        g.connect(ac.destination);
+        if (audioDest) g.connect(audioDest);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      // Math helpers
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const lerp = (a, b, p) => a + (b - a) * p;
+      const easeOutCubic = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+      const easeInOutCubic = (x) => {
+        const c = clamp(x, 0, 1);
+        return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+      };
+      const easeOutBack = (x) => {
+        const c = clamp(x, 0, 1);
+        const c1 = 1.45;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+      };
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const n = parseInt(clean, 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+      function mixHex(h1, h2, p) {
+        const a = hexToRgb(h1);
+        const b = hexToRgb(h2);
+        const k = clamp(p, 0, 1);
+        return `rgb(${Math.round(lerp(a[0], b[0], k))}, ${Math.round(lerp(a[1], b[1], k))}, ${Math.round(lerp(a[2], b[2], k))})`;
+      }
+
+      function rrect(x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      function loadDataImg(src, onReady) {
+        totalToLoad++;
+        const im = new Image();
+        im.decoding = 'async';
+        im.addEventListener('load', () => {
+          totalLoaded++;
+          onReady(im);
+          if (totalLoaded === totalToLoad) {
+            statusEl.textContent = `Listo · ${m3Names.length} iconos nativos 256×256 + 5 suites + capturas reales cargadas.`;
+          }
+        });
+        im.addEventListener('error', () => {
+          totalLoaded++;
+        });
+        im.src = src;
+      }
+
+      function initAssets() {
+        const data = window.AI_REF_ASSETS;
+        if (!data) {
+          statusEl.textContent = 'No se encontró ai-reference-assets.js';
+          return;
+        }
+        m3Names = Object.keys(data.m3All || {});
+        for (const name of m3Names) {
+          loadDataImg(data.m3All[name], (im) => {
+            m3Images[name] = im;
+            if (data.heroPacks && data.heroPacks.material && data.heroPacks.material[name]) {
+              heroImages.material[name] = im;
+            }
+          });
+        }
+        for (const suite of Object.keys(data.heroPacks || {})) {
+          if (suite === 'material') continue;
+          const pack = data.heroPacks[suite];
+          for (const app of Object.keys(pack)) {
+            loadDataImg(pack[app], (im) => {
+              heroImages[suite][app] = im;
+            });
+          }
+        }
+        for (const capKey of Object.keys(data.captures || {})) {
+          loadDataImg(data.captures[capKey], (im) => {
+            captureImages[capKey] = im;
+          });
+        }
+      }
+
+      // Clean pastel studio backdrop with soft ambient lighting
+      function drawStudioBackdrop(time, darkMix = 0, tintA = '#E5EFE0', tintB = '#EFE6DC', tintC = '#DDE8F3') {
+        const dm = clamp(darkMix, 0, 1);
+        const baseTop = mixHex('#F7F4ED', '#111412', dm);
+        const baseBot = mixHex('#ECE8DE', '#0B0D0C', dm);
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, baseTop);
+        grad.addColorStop(1, baseBot);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft studio ambient light orbs
+        const orbs = [
+          { x: W * 0.18 + Math.sin(time * 0.45) * 45, y: H * 0.22 + Math.cos(time * 0.35) * 28, r: 540, c: dm > 0.5 ? '#263B2A' : tintA, a: dm > 0.5 ? 0.34 : 0.72 },
+          { x: W * 0.84 + Math.cos(time * 0.38) * 50, y: H * 0.26 + Math.sin(time * 0.42) * 32, r: 520, c: dm > 0.5 ? '#2A2738' : tintB, a: dm > 0.5 ? 0.30 : 0.68 },
+          { x: W * 0.52 + Math.sin(time * 0.3) * 60,  y: H * 0.86,                               r: 620, c: dm > 0.5 ? '#1B2A33' : tintC, a: dm > 0.5 ? 0.28 : 0.56 }
+        ];
+        for (const o of orbs) {
+          const rg = ctx.createRadialGradient(o.x, o.y, 10, o.x, o.y, o.r);
+          const rgb = hexToRgb(o.c);
+          rg.addColorStop(0, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${o.a})`);
+          rg.addColorStop(1, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`);
+          ctx.fillStyle = rg;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Subtle studio floor horizon glow
+        const floorGrad = ctx.createLinearGradient(0, H * 0.72, 0, H);
+        floorGrad.addColorStop(0, dm > 0.5 ? 'rgba(255,255,255,0)' : 'rgba(255,255,255,0)');
+        floorGrad.addColorStop(1, dm > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.45)');
+        ctx.fillStyle = floorGrad;
+        ctx.fillRect(0, H * 0.72, W, H * 0.28);
+      }
+
+      function drawSoftCard(x, y, w, h, r, fill, border, shadowAlpha = 0.14) {
+        ctx.save();
+        ctx.shadowColor = `rgba(18, 26, 20, ${shadowAlpha})`;
+        ctx.shadowBlur = 42;
+        ctx.shadowOffsetY = 20;
+        rrect(x, y, w, h, r);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        rrect(x, y, w, h, r);
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // ============================================================
+      // SCENE 1 (0.0 - 4.5s): Studio Opening & Adaptive Palette
+      // ============================================================
+      function drawScene1(localT) {
+        const dm = darkStudio ? 1 : 0;
+        drawStudioBackdrop(t, dm);
+
+        const pIn = easeOutCubic(localT / 1.0);
+        const ink = mixHex('#1C241E', '#F3F4F1', dm);
+        const subInk = mixHex('#566358', '#A6B0A7', dm);
+
+        // Floating ambient pastel icon tokens on the edges (clean framing, single central focus)
+        const edgeApps = [
+          { name: 'chrome',  x: 240,  y: 250, s: 118, ph: 0.0 },
+          { name: 'spotify', x: 1680, y: 240, s: 118, ph: 1.4 },
+          { name: 'figma',   x: 270,  y: 810, s: 112, ph: 2.3 },
+          { name: 'chatgpt', x: 1650, y: 800, s: 112, ph: 3.1 }
+        ];
+        for (const item of edgeApps) {
+          const im = m3Images[item.name];
+          if (!im) continue;
+          const fy = Math.sin(localT * 1.9 + item.ph) * 14;
+          const sc = easeOutBack(clamp((localT - 0.15) / 0.85, 0, 1));
+          const sz = item.s * sc;
+          ctx.save();
+          ctx.globalAlpha = 0.92 * pIn;
+          ctx.translate(item.x, item.y + fy);
+          ctx.shadowColor = dm ? 'rgba(0,0,0,0.45)' : 'rgba(35, 50, 38, 0.14)';
+          ctx.shadowBlur = 28;
+          ctx.shadowOffsetY = 14;
+          drawSoftCard(-sz * 0.62, -sz * 0.62, sz * 1.24, sz * 1.24, 34,
+            dm ? 'rgba(29,35,30,0.86)' : 'rgba(255,255,255,0.78)',
+            dm ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.9)', 0.12);
+          ctx.drawImage(im, -sz * 0.45, -sz * 0.45, sz * 0.9, sz * 0.9);
+          ctx.restore();
+        }
+
+        // Top studio pill
+        ctx.save();
+        ctx.globalAlpha = pIn;
+        const pillW = 360;
+        const pillH = 44;
+        const pillY = 278 + (1 - pIn) * 20;
+        drawSoftCard((W - pillW) / 2, pillY, pillW, pillH, 22,
+          dm ? 'rgba(168, 199, 163, 0.14)' : '#E2EDE0',
+          dm ? 'rgba(168, 199, 163, 0.35)' : 'rgba(79, 111, 82, 0.22)', 0.06);
+        ctx.fillStyle = dm ? '#C7E2C3' : '#335237';
+        ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('MATERIAL YOU · ADAPTIVE STUDIO COLLECTION', W / 2, pillY + pillH / 2 + 1);
+        ctx.restore();
+
+        // Hero Kinetic Typography
+        ctx.save();
+        ctx.globalAlpha = pIn;
+        const titleY = 445 + (1 - pIn) * 32;
+        ctx.fillStyle = ink;
+        ctx.font = '800 132px "Outfit", "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('VEYRA-DOTS', W / 2, titleY);
+
+        ctx.fillStyle = subInk;
+        ctx.font = '500 32px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('220 Adaptive Widgets  ·  84 Native Icons × 5 Design Languages', W / 2, titleY + 104);
+        ctx.restore();
+
+        // 5 Suite identity pills gliding in
+        const totalPillRowW = 1180;
+        const startX = (W - totalPillRowW) / 2;
+        const rowY = 668;
+        const gap = 18;
+        const eachW = (totalPillRowW - gap * 4) / 5;
+        SUITES.forEach((s, idx) => {
+          const delay = 0.45 + idx * 0.12;
+          const sp = easeOutBack(clamp((localT - delay) / 0.65, 0, 1));
+          const x = startX + idx * (eachW + gap);
+          const y = rowY + (1 - sp) * 34;
+          ctx.save();
+          ctx.globalAlpha = clamp((localT - delay) / 0.4, 0, 1);
+          drawSoftCard(x, y, eachW, 64, 32,
+            dm ? 'rgba(26, 30, 27, 0.9)' : 'rgba(255, 255, 255, 0.86)',
+            dm ? 'rgba(255,255,255,0.1)' : 'rgba(28, 36, 30, 0.08)', 0.08);
+          ctx.beginPath();
+          ctx.arc(x + 28, y + 32, 8, 0, Math.PI * 2);
+          ctx.fillStyle = s.accent;
+          ctx.fill();
+          ctx.fillStyle = ink;
+          ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(s.label, x + 48, y + 33);
+          ctx.restore();
+        });
+      }
+
+      // ============================================================
+      // SCENE 2 (4.5 - 10.5s): Floating Rounded Adaptive UI Widgets
+      // Clock, Weather, Music, Calendar morphing Light Pastel -> Dark
+      // ============================================================
+      function drawScene2(localT) {
+        // Smooth Light Pastel -> Dark Adaptive morph between 3.0s and 4.6s of the scene
+        const morph = darkStudio
+          ? 1 - easeInOutCubic((localT - 3.0) / 1.5)
+          : easeInOutCubic((localT - 3.0) / 1.5);
+
+        drawStudioBackdrop(t, morph, '#DCECD8', '#F2E4D8', '#DDEAF4');
+
+        const ink = mixHex('#1B241D', '#F2F5F1', morph);
+        const muted = mixHex('#5A685D', '#9BA89D', morph);
+        const cardBg = mixHex('#FFFFFF', '#1A201B', morph);
+        const cardTint = mixHex('#E7F1E4', '#233025', morph);
+        const cardWarm = mixHex('#F7ECE1', '#2B241E', morph);
+        const cardBlue = mixHex('#E5EFF9', '#1B2531', morph);
+        const border = morph > 0.5 ? 'rgba(255,255,255,0.09)' : 'rgba(28,40,30,0.08)';
+        const accent = mixHex('#436848', '#A8D5A8', morph);
+
+        // Clean Header
+        const hp = easeOutCubic(localT / 0.7);
+        ctx.save();
+        ctx.globalAlpha = hp;
+        ctx.fillStyle = ink;
+        ctx.font = '800 50px "Outfit", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ADAPTIVE MATERIAL YOU WIDGETS', W / 2, 114);
+        ctx.fillStyle = muted;
+        ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+        const modeTag = morph < 0.5 ? 'PASTEL LIGHT STUDIO  ·  CLOCK · WEATHER · MUSIC · CALENDAR' : 'ADAPTIVE DARK MORPH  ·  CLOCK · WEATHER · MUSIC · CALENDAR';
+        ctx.fillText(modeTag, W / 2, 158);
+        ctx.restore();
+
+        // 2x2 Floating Hero Grid (generous breathing room, soft 3D float)
+        const cards = [
+          { id: 'clock',    x: 250,  y: 224, w: 670, h: 350, ph: 0.0, delay: 0.05 },
+          { id: 'weather',  x: 1000, y: 224, w: 670, h: 350, ph: 1.3, delay: 0.16 },
+          { id: 'music',    x: 250,  y: 626, w: 670, h: 350, ph: 2.2, delay: 0.28 },
+          { id: 'calendar', x: 1000, y: 626, w: 670, h: 350, ph: 3.1, delay: 0.38 }
+        ];
+
+        for (const c of cards) {
+          const ep = easeOutBack(clamp((localT - c.delay) / 0.75, 0, 1));
+          const floatY = Math.sin(localT * 1.85 + c.ph) * 11;
+          const cx = c.x + c.w / 2;
+          const cy = c.y + c.h / 2 + floatY;
+          ctx.save();
+          ctx.globalAlpha = clamp((localT - c.delay) / 0.35, 0, 1);
+          ctx.translate(cx, cy);
+          ctx.scale(0.88 + 0.12 * ep, 0.88 + 0.12 * ep);
+          ctx.translate(-c.w / 2, -c.h / 2);
+
+          if (c.id === 'clock') {
+            drawSoftCard(0, 0, c.w, c.h, 44, cardTint, border, morph > 0.5 ? 0.35 : 0.12);
+            // Pill badge
+            rrect(38, 34, 152, 36, 18);
+            ctx.fillStyle = mixHex('#D2E4CE', '#314534', morph);
+            ctx.fill();
+            ctx.fillStyle = accent;
+            ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('CLOCK · M3', 114, 53);
+
+            // Digital Hero Time
+            ctx.fillStyle = ink;
+            ctx.font = '800 138px "Outfit", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('10:24', 38, 178);
+
+            // Seconds pill
+            rrect(412, 134, 96, 56, 28);
+            ctx.fillStyle = accent;
+            ctx.fill();
+            ctx.fillStyle = mixHex('#FFFFFF', '#0E1A10', morph);
+            ctx.font = '700 26px "Space Mono", monospace';
+            ctx.textAlign = 'center';
+            const sec = String(Math.floor(localT * 6) % 60).padStart(2, '0');
+            ctx.fillText(sec, 460, 164);
+
+            // Date footer
+            ctx.fillStyle = muted;
+            ctx.font = '600 24px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('Saturday, December 19  ·  Adaptive Sage', 42, 290);
+          }
+
+          if (c.id === 'weather') {
+            drawSoftCard(0, 0, c.w, c.h, 44, cardBlue, border, morph > 0.5 ? 0.35 : 0.12);
+            rrect(38, 34, 168, 36, 18);
+            ctx.fillStyle = mixHex('#CFE2F6', '#25374B', morph);
+            ctx.fill();
+            ctx.fillStyle = mixHex('#24598F', '#9BC8F7', morph);
+            ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('WEATHER · LIVE', 122, 53);
+
+            // Sun + Soft Cloud vector
+            ctx.save();
+            ctx.translate(532, 138);
+            const sunG = ctx.createRadialGradient(0, 0, 8, 0, 0, 62);
+            sunG.addColorStop(0, '#FFD166');
+            sunG.addColorStop(1, '#F4A261');
+            ctx.beginPath();
+            ctx.arc(10, -14, 46, 0, Math.PI * 2);
+            ctx.fillStyle = sunG;
+            ctx.fill();
+            // Cloud
+            ctx.fillStyle = mixHex('#FFFFFF', '#DCE7F3', morph);
+            ctx.beginPath();
+            ctx.arc(-28, 22, 28, 0, Math.PI * 2);
+            ctx.arc(6, 12, 34, 0, Math.PI * 2);
+            ctx.arc(40, 24, 24, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.fillStyle = ink;
+            ctx.font = '800 124px "Outfit", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('22°', 38, 178);
+
+            ctx.fillStyle = ink;
+            ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('Partly Sunny', 42, 256);
+            ctx.fillStyle = muted;
+            ctx.font = '500 20px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('H: 25°   L: 16°   ·   Humidity 42%   ·   Wind 9 km/h', 42, 296);
+          }
+
+          if (c.id === 'music') {
+            drawSoftCard(0, 0, c.w, c.h, 44, cardWarm, border, morph > 0.5 ? 0.35 : 0.12);
+            // Album squircle with Spotify native icon
+            drawSoftCard(36, 40, 152, 152, 34, mixHex('#E7D1BE', '#3B3027', morph), border, 0.08);
+            const spIcon = m3Images['spotify'];
+            if (spIcon) {
+              ctx.drawImage(spIcon, 58, 62, 108, 108);
+            }
+
+            ctx.fillStyle = mixHex('#9B5E34', '#E6B68A', morph);
+            ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('NOW PLAYING · MEDIA CARD', 216, 66);
+
+            ctx.fillStyle = ink;
+            ctx.font = '800 38px "Outfit", sans-serif';
+            ctx.fillText('Pastel Horizons', 216, 114);
+            ctx.fillStyle = muted;
+            ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('Veyra Studio Sessions · 128 BPM', 216, 156);
+
+            // Animated wavy progress bar
+            const barX = 38;
+            const barY = 236;
+            const barW = 594;
+            const prog = 0.25 + (localT / 6.0) * 0.45;
+            rrect(barX, barY, barW, 8, 4);
+            ctx.fillStyle = mixHex('rgba(28,36,30,0.12)', 'rgba(255,255,255,0.14)', morph);
+            ctx.fill();
+            rrect(barX, barY, barW * prog, 8, 4);
+            ctx.fillStyle = mixHex('#B56B3D', '#EAB98E', morph);
+            ctx.fill();
+
+            // Controls (vector Prev / Play / Next)
+            const ctrlY = 294;
+            const playFill = mixHex('#B56B3D', '#EAB98E', morph);
+            const playInk = mixHex('#FFFFFF', '#1D150E', morph);
+            ctx.beginPath();
+            ctx.arc(335, ctrlY, 30, 0, Math.PI * 2);
+            ctx.fillStyle = playFill;
+            ctx.fill();
+            // Pause bars inside play pill
+            ctx.fillStyle = playInk;
+            rrect(325, ctrlY - 11, 7, 22, 3); ctx.fill();
+            rrect(338, ctrlY - 11, 7, 22, 3); ctx.fill();
+            // Prev triangle
+            ctx.fillStyle = ink;
+            ctx.beginPath();
+            ctx.moveTo(256, ctrlY); ctx.lineTo(274, ctrlY - 11); ctx.lineTo(274, ctrlY + 11); ctx.closePath(); ctx.fill();
+            // Next triangle
+            ctx.beginPath();
+            ctx.moveTo(414, ctrlY); ctx.lineTo(396, ctrlY - 11); ctx.lineTo(396, ctrlY + 11); ctx.closePath(); ctx.fill();
+          }
+
+          if (c.id === 'calendar') {
+            drawSoftCard(0, 0, c.w, c.h, 44, cardBg, border, morph > 0.5 ? 0.35 : 0.12);
+            ctx.fillStyle = accent;
+            ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('DECEMBER 2026 · CALENDAR', 40, 48);
+
+            const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+            const gridX = 44;
+            const colW = 84;
+            ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            days.forEach((d, i) => {
+              ctx.fillStyle = muted;
+              ctx.fillText(d, gridX + i * colW + 22, 92);
+            });
+
+            let dayNum = 1;
+            for (let row = 0; row < 4; row++) {
+              for (let col = 0; col < 7; col++) {
+                if (dayNum > 28) break;
+                const dx = gridX + col * colW + 22;
+                const dy = 136 + row * 50;
+                const isActive = dayNum === 19;
+                if (isActive) {
+                  rrect(dx - 22, dy - 18, 44, 36, 18);
+                  ctx.fillStyle = accent;
+                  ctx.fill();
+                }
+                ctx.fillStyle = isActive ? mixHex('#FFFFFF', '#0E1A10', morph) : ink;
+                ctx.font = isActive ? '800 18px "Plus Jakarta Sans", sans-serif' : '600 17px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText(String(dayNum), dx, dy + 1);
+                dayNum++;
+              }
+            }
+          }
+
+          ctx.restore();
+        }
+      }
+
+      // ============================================================
+      // SCENE 3 (10.5 - 17.0s): Full 84-Icon Pack Showcase + Hero Zoom
+      // Native 256x256 lossless PNGs (zero quality drop)
+      // ============================================================
+      function drawScene3(localT) {
+        const dm = darkStudio ? 1 : 0;
+        drawStudioBackdrop(t, dm, '#E1EEDB', '#F0E4D8', '#DCE9F4');
+
+        const ink = mixHex('#1C241E', '#F3F5F2', dm);
+        const muted = mixHex('#5A685D', '#9CA99E', dm);
+        const tileBg = dm ? 'rgba(28, 34, 29, 0.88)' : 'rgba(255, 255, 255, 0.86)';
+        const tileBorder = dm ? 'rgba(255,255,255,0.08)' : 'rgba(28,36,30,0.07)';
+
+        const zoomPhase = easeInOutCubic((localT - 3.6) / 0.85);
+
+        // Part A: Full 84-icon wall (12 x 7)
+        if (zoomPhase < 0.99) {
+          ctx.save();
+          ctx.globalAlpha = 1 - zoomPhase;
+
+          ctx.fillStyle = ink;
+          ctx.font = '800 46px "Outfit", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`COMPLETE ICON PACK · ALL ${m3Names.length} NATIVE 256×256 ICONS`, W / 2, 74);
+          ctx.fillStyle = muted;
+          ctx.font = '500 20px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText('Lossless Material You Pastel PNGs · Pixel-faithful reference sheet for AI retouching', W / 2, 112);
+
+          const cols = 12;
+          const rows = 7;
+          const cellW = 142;
+          const cellH = 126;
+          const gridW = cols * cellW;
+          const startX = (W - gridW) / 2;
+          const startY = 146;
+
+          const panX = Math.sin(localT * 0.9) * 14;
+          const panY = Math.cos(localT * 0.7) * 8;
+
+          for (let i = 0; i < m3Names.length && i < cols * rows; i++) {
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+            const diagDelay = (col * 0.045 + row * 0.06);
+            const p = easeOutBack(clamp((localT - diagDelay) / 0.55, 0, 1));
+            const x = startX + col * cellW + panX;
+            const y = startY + row * cellH + panY + (1 - p) * 26;
+
+            ctx.save();
+            ctx.globalAlpha = (1 - zoomPhase) * clamp((localT - diagDelay) / 0.25, 0, 1);
+            rrect(x + 8, y + 6, cellW - 16, cellH - 12, 24);
+            ctx.fillStyle = tileBg;
+            ctx.fill();
+            ctx.strokeStyle = tileBorder;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            const name = m3Names[i];
+            const im = m3Images[name];
+            if (im) {
+              const iconSz = 74 * (0.8 + 0.2 * p);
+              ctx.drawImage(im, x + (cellW - iconSz) / 2, y + 14, iconSz, iconSz);
+            }
+            ctx.fillStyle = muted;
+            ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(name, x + cellW / 2, y + cellH - 18);
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        // Part B: Macro Hero Close-Up of 6 flagship icons at near-native 220px
+        if (zoomPhase > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = zoomPhase;
+
+          ctx.fillStyle = ink;
+          ctx.font = '800 50px "Outfit", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('MACRO FIDELITY · NATIVE 256×256 DETAIL', W / 2, 130);
+          ctx.fillStyle = muted;
+          ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText('Crisp silhouettes, pastel tonal balance, zero upscaling blur', W / 2, 174);
+
+          const cardW = 264;
+          const cardH = 320;
+          const gap = 30;
+          const totalW = HERO_ZOOM_APPS.length * cardW + (HERO_ZOOM_APPS.length - 1) * gap;
+          const sx = (W - totalW) / 2;
+          const sy = 360;
+
+          HERO_ZOOM_APPS.forEach((app, idx) => {
+            const im = m3Images[app];
+            const fy = Math.sin((localT - 3.6) * 2.1 + idx * 0.8) * 14;
+            const x = sx + idx * (cardW + gap);
+            const y = sy + fy;
+            drawSoftCard(x, y, cardW, cardH, 42, tileBg, tileBorder, dm ? 0.35 : 0.12);
+            if (im) {
+              ctx.drawImage(im, x + (cardW - 196) / 2, y + 36, 196, 196);
+            }
+            ctx.fillStyle = ink;
+            ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(app.toUpperCase(), x + cardW / 2, y + 276);
+          });
+          ctx.restore();
+        }
+      }
+
+      // ============================================================
+      // SCENE 4 (17.0 - 22.5s): 5-Suite Live Icon Morphing
+      // ============================================================
+      function drawScene4(localT) {
+        const slotDur = 5.5 / SUITES.length; // 1.1s per suite
+        const idx = clamp(Math.floor(localT / slotDur), 0, SUITES.length - 1);
+        const subT = localT - idx * slotDur;
+        const suite = SUITES[idx];
+        const dm = darkStudio ? 1 : (suite.key === 'nothing' ? 0.92 : 0);
+
+        drawStudioBackdrop(t, dm, suite.accentSoft, '#EFECE6', suite.accentSoft);
+
+        const ink = mixHex('#18201A', '#F5F6F4', dm);
+        const muted = mixHex('#58645B', '#A2ACA4', dm);
+        const cardBg = dm > 0.5 ? 'rgba(24, 27, 26, 0.9)' : 'rgba(255, 255, 255, 0.88)';
+        const border = dm > 0.5 ? 'rgba(255,255,255,0.12)' : 'rgba(20,28,22,0.08)';
+
+        // Brand-specific kinetic title
+        ctx.save();
+        ctx.fillStyle = suite.accent;
+        ctx.font = '700 18px "Space Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`STYLE 0${idx + 1} / 05`, W / 2, 92);
+
+        ctx.fillStyle = ink;
+        ctx.font = suite.font;
+        ctx.fillText(suite.label, W / 2, 152);
+
+        ctx.fillStyle = muted;
+        ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(suite.sub, W / 2, 196);
+        ctx.restore();
+
+        // 4 x 2 Grid of 8 authentic icons morphing live
+        const cols = 4;
+        const cardW = 340;
+        const cardH = 310;
+        const gapX = 36;
+        const gapY = 34;
+        const totalW = cols * cardW + (cols - 1) * gapX;
+        const sx = (W - totalW) / 2;
+        const sy = 264;
+
+        const pop = easeOutBack(clamp(subT / 0.42, 0, 1));
+        const pack = heroImages[suite.key] || {};
+
+        MORPH_APPS.forEach((app, i) => {
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          const x = sx + col * (cardW + gapX);
+          const y = sy + row * (cardH + gapY) + Math.sin(localT * 2.2 + i) * 7;
+
+          drawSoftCard(x, y, cardW, cardH, 40, cardBg, border, dm > 0.5 ? 0.4 : 0.12);
+
+          const im = pack[app] || m3Images[app];
+          if (im) {
+            const sz = 188 * (0.82 + 0.18 * pop);
+            ctx.save();
+            ctx.drawImage(im, x + (cardW - sz) / 2, y + (236 - sz) / 2 + 12, sz, sz);
+            ctx.restore();
+          }
+
+          ctx.fillStyle = ink;
+          ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(app.toUpperCase(), x + cardW / 2, y + cardH - 36);
+        });
+
+        // Bottom 5-dot progress indicator
+        SUITES.forEach((s, i) => {
+          const px = W / 2 + (i - 2) * 38;
+          const active = i === idx;
+          rrect(px - (active ? 14 : 5), 998, active ? 28 : 10, 10, 5);
+          ctx.fillStyle = active ? s.accent : (dm > 0.5 ? 'rgba(255,255,255,0.22)' : 'rgba(24,32,26,0.18)');
+          ctx.fill();
+        });
+      }
+
+      // ============================================================
+      // SCENE 5 (22.5 - 28.5s): Real Desktop & Widget Suites Showcase
+      // ============================================================
+      function drawScene5(localT) {
+        const dm = darkStudio ? 1 : 0;
+        drawStudioBackdrop(t, dm, '#E3EFE0', '#EAE4F2', '#DCECF5');
+
+        const ink = mixHex('#1B241D', '#F3F5F2', dm);
+        const muted = mixHex('#58665B', '#9CA89E', dm);
+
+        const slides = [
+          { title: 'MATERIAL YOU · SAGE LIGHT', sub: 'Real desktop capture · 48 adaptive Rainmeter widgets', img: customCaptures[0] || captureImages.m3Light, accent: '#4F6F52' },
+          { title: 'ONE UI 7 · OLED PURE',      sub: 'Real desktop capture · 63 Samsung-inspired widgets',  img: customCaptures[1] || captureImages.oneuiDark, accent: '#1E74FD' },
+          { title: 'MACOS SEQUOIA · GRAPHITE',  sub: 'Real desktop capture · 32 precision squircle widgets', img: customCaptures[2] || captureImages.macosDark, accent: '#5E6AD2' }
+        ];
+
+        const slideDur = 6.0 / slides.length; // 2.0s each
+        const idx = clamp(Math.floor(localT / slideDur), 0, slides.length - 1);
+        const subT = localT - idx * slideDur;
+        const slide = slides[idx];
+
+        const enter = easeOutCubic(clamp(subT / 0.45, 0, 1));
+        const frameW = 1480;
+        const frameH = 810;
+        const fx = (W - frameW) / 2;
+        const fy = 176 + (1 - enter) * 28;
+
+        ctx.save();
+        ctx.fillStyle = slide.accent;
+        ctx.font = '700 17px "Space Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`REAL SUITE CAPTURE 0${idx + 1} / 03`, W / 2, 74);
+
+        ctx.fillStyle = ink;
+        ctx.font = '800 44px "Outfit", sans-serif';
+        ctx.fillText(slide.title, W / 2, 122);
+        ctx.fillStyle = muted;
+        ctx.font = '500 20px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(slide.sub, W / 2, 154);
+
+        // Soft floating 3D frame
+        drawSoftCard(fx, fy, frameW, frameH, 34, dm ? '#151816' : '#FFFFFF',
+          dm ? 'rgba(255,255,255,0.14)' : 'rgba(24,34,26,0.1)', dm ? 0.5 : 0.18);
+
+        if (slide.img) {
+          ctx.save();
+          rrect(fx + 10, fy + 10, frameW - 20, frameH - 20, 26);
+          ctx.clip();
+          // Subtle slow zoom (Ken Burns) without distortion
+          const zoom = 1.0 + (subT / slideDur) * 0.035;
+          const iw = slide.img.naturalWidth || frameW;
+          const ih = slide.img.naturalHeight || frameH;
+          const scale = Math.max((frameW - 20) / iw, (frameH - 20) / ih) * zoom;
+          const dw = iw * scale;
+          const dh = ih * scale;
+          ctx.drawImage(slide.img, fx + (frameW - dw) / 2, fy + (frameH - dh) / 2, dw, dh);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // ============================================================
+      // SCENE 6 (28.5 - 32.0s): Clean AI-Ready End Plate
+      // ============================================================
+      function drawScene6(localT) {
+        const dm = darkStudio ? 1 : 0;
+        drawStudioBackdrop(t, dm, '#DCECD7', '#F2E5D9', '#DCEAF4');
+
+        const p = easeOutCubic(clamp(localT / 0.85, 0, 1));
+        const ink = mixHex('#1B241D', '#F3F5F2', dm);
+        const muted = mixHex('#566358', '#9DA99F', dm);
+
+        // 5 real flagship icons floating in an arc above the title
+        const arcApps = [
+          { suite: 'material', app: 'chrome' },
+          { suite: 'oneui',    app: 'spotify' },
+          { suite: 'macos',    app: 'figma' },
+          { suite: 'nothing',  app: 'chatgpt' },
+          { suite: 'glass',    app: 'discord' }
+        ];
+        arcApps.forEach((item, idx) => {
+          const im = (heroImages[item.suite] && heroImages[item.suite][item.app]) || m3Images[item.app];
+          if (!im) return;
+          const offset = idx - 2;
+          const x = W / 2 + offset * 176;
+          const y = 310 + Math.abs(offset) * 26 + Math.sin(localT * 2 + idx) * 8;
+          const sp = easeOutBack(clamp((localT - idx * 0.08) / 0.6, 0, 1));
+          const sz = 122 * sp;
+          ctx.save();
+          ctx.globalAlpha = p;
+          drawSoftCard(x - sz * 0.62, y - sz * 0.62, sz * 1.24, sz * 1.24, 34,
+            dm ? 'rgba(26,31,27,0.9)' : 'rgba(255,255,255,0.88)',
+            dm ? 'rgba(255,255,255,0.1)' : 'rgba(24,34,26,0.08)', 0.12);
+          ctx.drawImage(im, x - sz * 0.45, y - sz * 0.45, sz * 0.9, sz * 0.9);
+          ctx.restore();
+        });
+
+        ctx.save();
+        ctx.globalAlpha = p;
+        ctx.fillStyle = ink;
+        ctx.font = '800 124px "Outfit", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('VEYRA-DOTS', W / 2, 575 + (1 - p) * 24);
+
+        ctx.fillStyle = muted;
+        ctx.font = '600 30px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('220 Widgets  ·  5 Design Systems  ·  420+ Native Icons', W / 2, 650);
+
+        // 5 Brand color orbs
+        SUITES.forEach((s, idx) => {
+          const ox = W / 2 + (idx - 2) * 52;
+          ctx.beginPath();
+          ctx.arc(ox, 738, 11, 0, Math.PI * 2);
+          ctx.fillStyle = s.accent;
+          ctx.fill();
+        });
+
+        ctx.fillStyle = muted;
+        ctx.font = '500 20px "Space Mono", monospace';
+        ctx.fillText('github.com/Acourd/Veyra-Dots  ·  100% Open Source', W / 2, 822);
+        ctx.restore();
+      }
+
+      function getSceneIndex(time) {
+        for (let i = SCENES.length - 1; i >= 0; i--) {
+          if (time >= SCENES[i].start) return i;
+        }
+        return 0;
+      }
+
+      function renderFrame(time) {
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        const sceneIdx = getSceneIndex(time);
+        const scene = SCENES[sceneIdx];
+        const localT = Math.max(0, time - scene.start);
+
+        if (sceneIdx !== lastCueIndex) {
+          lastCueIndex = sceneIdx;
+          const notes = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
+          playStudioChime(notes[sceneIdx] || 440, 0.32, 0.07, 'sine');
+          sceneButtons.forEach((b, i) => b.classList.toggle('active-pill', i === sceneIdx));
+        }
+
+        switch (sceneIdx) {
+          case 0: drawScene1(localT); break;
+          case 1: drawScene2(localT); break;
+          case 2: drawScene3(localT); break;
+          case 3: drawScene4(localT); break;
+          case 4: drawScene5(localT); break;
+          default: drawScene6(localT); break;
+        }
+      }
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+
+        if (playing) {
+          t += dt;
+          if (recStopAt !== null && t >= recStopAt) {
+            t = recStopAt;
+            renderFrame(t);
+            stopRecording();
+          } else if (t >= DURATION) {
+            t = 0;
+          }
+        }
+
+        renderFrame(t);
+        scrubber.value = t.toFixed(2);
+        timecodeEl.textContent = `${t.toFixed(2).padStart(5, '0')} / ${DURATION.toFixed(2)}s`;
+        requestAnimationFrame(tick);
+      }
+
+      // Recording (1080p 60fps clean canvas)
+      function startRecording(startSec, endSec, label) {
+        if (recorder && recorder.state === 'recording') {
+          stopRecording();
+          return;
+        }
+        if (typeof MediaRecorder === 'undefined') {
+          statusEl.textContent = 'MediaRecorder no soportado en este navegador.';
+          return;
+        }
+        t = startSec;
+        recStopAt = endSec;
+        recLabel = label;
+        recChunks = [];
+        playing = true;
+        btnPlay.textContent = 'Pause';
+
+        const videoStream = canvas.captureStream(60);
+        const tracks = [...videoStream.getVideoTracks()];
+        if (audioEnabled && audioDest) {
+          tracks.push(...audioDest.stream.getAudioTracks());
+        }
+        const combined = new MediaStream(tracks);
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? 'video/webm;codecs=vp9'
+          : 'video/webm';
+
+        recorder = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 14_000_000 });
+        recorder.addEventListener('dataavailable', (e) => {
+          if (e.data && e.data.size > 0) recChunks.push(e.data);
+        });
+        recorder.addEventListener('stop', () => {
+          const blob = new Blob(recChunks, { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `veyra-dots-ai-ref-${recLabel}-1080p.webm`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          btnRecFull.classList.remove('recording');
+          btnRecScene.classList.remove('recording');
+          btnRecFull.textContent = 'Export Full 32s .webm';
+          btnRecScene.textContent = 'Export Scene .webm';
+          statusEl.textContent = `Exportado: veyra-dots-ai-ref-${recLabel}-1080p.webm`;
+        });
+        recorder.start(250);
+        statusEl.textContent = `Grabando ${label} a 1920×1080 60fps...`;
+      }
+
+      function stopRecording() {
+        recStopAt = null;
+        if (recorder && recorder.state === 'recording') {
+          recorder.stop();
+        }
+      }
+
+      // Event Listeners (zero inline handlers — strict CSP)
+      btnPlay.addEventListener('click', () => {
+        playing = !playing;
+        btnPlay.textContent = playing ? 'Pause' : 'Play';
+      });
+
+      btnRestart.addEventListener('click', () => {
+        t = 0;
+        lastCueIndex = -1;
+        playing = true;
+        btnPlay.textContent = 'Pause';
+      });
+
+      btnTheme.addEventListener('click', () => {
+        darkStudio = !darkStudio;
+        btnTheme.textContent = darkStudio ? 'Studio: Adaptive Dark' : 'Studio: Pastel Light';
+      });
+
+      btnAudio.addEventListener('click', () => {
+        audioEnabled = !audioEnabled;
+        if (audioEnabled) ensureAudio();
+        btnAudio.textContent = audioEnabled ? 'Audio: On' : 'Audio: Off';
+      });
+
+      btnSnap.addEventListener('click', () => {
+        renderFrame(t);
+        const url = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `veyra-dots-frame-${t.toFixed(2)}s-1080p.png`;
+        a.click();
+        statusEl.textContent = `Frame capturado en PNG 1920×1080 (${t.toFixed(2)}s).`;
+      });
+
+      btnRecFull.addEventListener('click', () => {
+        if (recorder && recorder.state === 'recording') {
+          stopRecording();
+          return;
+        }
+        btnRecFull.classList.add('recording');
+        btnRecFull.textContent = 'Stop Recording';
+        startRecording(0, DURATION, 'full-32s');
+      });
+
+      btnRecScene.addEventListener('click', () => {
+        if (recorder && recorder.state === 'recording') {
+          stopRecording();
+          return;
+        }
+        const sc = SCENES[getSceneIndex(t)];
+        btnRecScene.classList.add('recording');
+        btnRecScene.textContent = 'Stop Clip';
+        startRecording(sc.start, sc.end, `scene-${sc.id + 1}`);
+      });
+
+      scrubber.addEventListener('input', () => {
+        t = parseFloat(scrubber.value) || 0;
+        renderFrame(t);
+      });
+
+      sceneButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-scene'), 10);
+          if (!Number.isNaN(idx) && SCENES[idx]) {
+            t = SCENES[idx].start;
+            lastCueIndex = -1;
+            renderFrame(t);
+          }
+        });
+      });
+
+      // Drag-and-drop real desktop screenshots for Scene 5
+      stageWrap.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        stageWrap.classList.add('dragover');
+      });
+      stageWrap.addEventListener('dragleave', () => {
+        stageWrap.classList.remove('dragover');
+      });
+      stageWrap.addEventListener('drop', (e) => {
+        e.preventDefault();
+        stageWrap.classList.remove('dragover');
+        const files = Array.from(e.dataTransfer.files || []).filter((f) => f.type.startsWith('image/'));
+        if (!files.length) return;
+        customCaptures = [];
+        files.slice(0, 3).forEach((file, i) => {
+          const reader = new FileReader();
+          reader.addEventListener('load', () => {
+            const im = new Image();
+            im.addEventListener('load', () => {
+              customCaptures[i] = im;
+              statusEl.textContent = `${files.length} captura(s) propia(s) inyectada(s) en Scene 5.`;
+            });
+            im.src = reader.result;
+          });
+          reader.readAsDataURL(file);
+        });
+      });
+
+      initAssets();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
