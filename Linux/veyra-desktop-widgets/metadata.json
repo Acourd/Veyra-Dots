@@ -1,0 +1,18 @@
+{
+  "description": "Material You desktop widgets for GNOME Shell (fork of r3nhick/desktop-widgets & TheRealSourcer/widgets) with Veyra System Hub, Liquid Glass, and Material Design 3 styling.",
+  "name": "Veyra-Dots Widgets",
+  "settings-schema": "org.gnome.shell.extensions.veyra-dots",
+  "shell-version": [
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "gettext-domain": "desktop-widgets@r3nhick",
+  "url": "https://github.com/r3nhick/desktop-widgets",
+  "uuid": "veyra-dots@materialyzen",
+  "version": 2,
+  "version-name": "2.1.0-materialyou"
+}

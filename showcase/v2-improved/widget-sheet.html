@@ -1,0 +1,30 @@
+﻿<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Veyra V2 widget render sheet (QA)</title>
+<style>body{margin:0;background:#222;color:#ddd;font:12px Consolas,monospace}canvas{display:block}</style></head>
+<body><canvas id="c" width="1130" height="900"></canvas>
+<script src="assets.generated.js"></script><script src="widget-render.js"></script>
+<script>
+const A = window.VEYRA_IMPROVED, c = document.getElementById("c"), ctx = c.getContext("2d");
+const bgFor = (suite, mode) => mode === "Light" ? "#c9d3e0" : suite === "nothing" ? "#000" : suite === "glass" ? "#1a2a52" : "#0b0e16";
+let y = 10;
+const want=(location.hash.slice(1)||Object.keys(A.widgets).join(",")).split(","); Object.entries(A.widgets).filter(([id])=>want.includes(id)).forEach(([id, w]) => {
+  let x = 10, rowH = 0;
+  ctx.fillStyle = "#999"; ctx.font = "13px Consolas"; ctx.fillText(id + "  after=" + w.afterSrc.split("/").pop() + "  before=" + (w.beforeSrc ? w.beforeSrc.split("/").pop() : "-"), x, y + 12);
+  y += 20;
+  Object.entries(w.modes).forEach(([mode, m]) => {
+    [["before", m.before], ["after", m.after]].forEach(([k, spec]) => {
+      if (!spec) return;
+      const pw = spec.w + 30, ph = spec.h + 30; if (x + pw > 1120) { x = 10; y += rowH + 8; rowH = 0; }
+      ctx.fillStyle = bgFor(w.suite, mode); ctx.fillRect(x, y, pw, ph);
+      VeyraWidgets.drawWidget(ctx, spec, x + 15, y + 15, 1.0, 1);
+      ctx.fillStyle = "#f0f"; ctx.font = "10px Consolas"; ctx.fillText(mode + "/" + k, x + 3, y + ph - 3);
+      x += pw + 8; rowH = Math.max(rowH, ph);
+    });
+  });
+  y += rowH + 12;
+});
+document.title = "sheet-done";
+</script></body></html>
+
+
+

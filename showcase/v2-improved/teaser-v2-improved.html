@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veyra-Dots — Chapter II · Widgets &amp; Icons V2 (improved trailer, 30s)</title>
+  <!--
+    Improved cut of showcase/teaser-v2.html (original left untouched).
+    Widgets are RENDERED FROM THE REAL .ini SOURCES (assets.generated.js, built by build-assets.js),
+    icons are the REAL 256px PNGs of the repo. Nothing here is a desktop screenshot; every widget
+    shot carries an on-screen "source render" caption. Drop real captures in the loader below to replace them.
+  -->
+  <style>
+    :root { --bg:#05070b; --panel:rgba(15,18,26,.94); --border:rgba(255,255,255,.16); --text:#f8fafc; --muted:#aab4c3; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px; gap:10px; }
+    .stage-wrap { position:relative; max-width:min(94vw,1280px); border-radius:20px; overflow:hidden; border:1px solid var(--border); box-shadow:0 30px 90px rgba(0,0,0,.85); background:#040508; }
+    .stage-wrap.dragover { border-color:#38bdf8; box-shadow:0 0 0 3px rgba(56,189,248,.45); }
+    canvas { display:block; width:100%; height:auto; max-height:72vh; object-fit:contain; margin:0 auto; }
+    .controls,.upload-bar { width:min(94vw,1180px); background:var(--panel); border:1px solid var(--border); border-radius:999px; padding:8px 14px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .upload-bar { border-radius:16px; justify-content:space-between; font-size:12px; color:var(--muted); }
+    .upload-slots { display:flex; flex-wrap:wrap; gap:6px; }
+    button,.file-btn { appearance:none; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.08); color:var(--text); font:700 12px/1 "Segoe UI Variable Text","Segoe UI",sans-serif; padding:9px 14px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+    button:hover,.file-btn:hover { background:rgba(255,255,255,.16); }
+    button:focus-visible,.file-btn:focus-within { outline:2px solid #38bdf8; outline-offset:2px; }
+    button.primary { background:#3e82ff; border-color:transparent; color:#fff; }
+    button.recording { background:#ef4444; }
+    .file-btn.loaded { border-color:#4ade80; color:#86efac; }
+    .file-btn input { position:absolute; opacity:0; width:1px; height:1px; }
+    .scrubber-wrap { flex:1 1 180px; display:flex; align-items:center; gap:10px; }
+    input[type=range] { flex:1; accent-color:#3e82ff; cursor:pointer; }
+    .time-lbl { font-variant-numeric:tabular-nums; font-size:12px; color:var(--muted); min-width:84px; text-align:right; }
+    .status { font-size:12px; color:#cbd5e1; min-height:16px; text-align:center; max-width:min(94vw,1180px); }
+  </style>
+</head>
+<body>
+  <main style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%">
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="stage" width="1920" height="1080" role="img" aria-label="Veyra-Dots Chapter II improved trailer: icon packs and V2 widget themes"></canvas>
+    </div>
+    <div class="controls" role="toolbar" aria-label="Playback and export controls">
+      <button id="btnPlay" type="button">Pause</button>
+      <button id="btnRestart" type="button">Restart</button>
+      <button id="btnAspect" type="button">16:9</button>
+      <button id="btnLang" type="button">EN / ES</button>
+      <button id="btnSound" type="button">Sound: ON</button>
+      <div class="scrubber-wrap">
+        <input id="scrubber" type="range" min="0" max="30000" value="0" step="16" aria-label="Timeline scrubber" />
+        <span id="timeLbl" class="time-lbl">00.0 / 30.0s</span>
+      </div>
+      <button id="btnExport" type="button" class="primary">Export 60fps + Audio (.webm)</button>
+    </div>
+    <div class="upload-bar">
+      <span><strong>Optional real desktop captures</strong> (drag &amp; drop or pick): replace the source-rendered widget shots</span>
+      <div class="upload-slots">
+        <label class="file-btn">+ Glass<input type="file" accept="image/*" data-slot="glass" /></label>
+        <label class="file-btn">+ Nothing<input type="file" accept="image/*" data-slot="nothing" /></label>
+        <label class="file-btn">+ One UI<input type="file" accept="image/*" data-slot="oneui" /></label>
+      </div>
+    </div>
+    <div id="status" class="status" role="status">Click anywhere on the page once to enable audio. Widgets are rendered from the repo's .ini source, not screenshots.</div>
+  </main>
+
+  <script src="../teaser-assets.js"></script>
+  <script src="../teaser-v2-assets.js"></script>
+  <script src="assets.generated.js"></script>
+  <script src="widget-render.js"></script>
+  <script src="trailer.js"></script>
+</body>
+</html>
